@@ -712,7 +712,7 @@
 
     async function fetchCSV(spreadsheetId, sheetName) {
       const cacheBuster = new Date().getTime();
-      const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/export?format=csv&sheet=${encodeURIComponent(sheetName)}&t=${cacheBuster}`;
+      const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${cacheBuster}`;
       const res = await fetch(url);
       if (!res.ok) throw new Error('Network error');
       const text = await res.text();
