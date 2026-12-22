@@ -411,6 +411,88 @@
     .footer-text { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--pl-sub-text); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; margin-top: 28px; }
     .footer-text b { color: var(--arsenal-gold); font-weight: 700; }
 
+    .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-grid .btn-sync, .btn-grid .btn-sub, .btn-grid .btn-save-all { width: 100%; padding: 10px 8px; }
+    .btn-grid .btn-sync { flex: initial; }
+
+    .btn-save-all {
+      background: var(--arsenal-gold);
+      color: var(--pl-bg-dark);
+      border: 1px solid var(--arsenal-gold);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+    .btn-save-all:hover { background: #e6cba0; }
+    .btn-danger { color: #ff9b99; border-color: rgba(255,120,117,0.6); }
+    .btn-danger:hover { background: #6d1618; color: #ffffff; }
+    .btn-sync:disabled, .btn-sub:disabled, .btn-save-all:disabled { opacity: 0.55; cursor: wait; }
+
+    textarea {
+      width: 100%;
+      padding: 8px;
+      background: #110018;
+      border: 1px solid var(--pl-card-border);
+      color: #ffffff;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--arsenal-gold); }
+
+    .card-source-wrap { display: inline-flex; align-items: center; gap: 3px; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 0, 10, 0.8);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-dialog {
+      width: min(560px, 100%);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--pl-card-bg);
+      border: 1px solid var(--arsenal-gold);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .modal-title { margin: 0; font-size: 15px; font-weight: 800; color: var(--arsenal-gold); }
+    .modal-close {
+      background: transparent;
+      color: var(--pl-sub-text);
+      border: 1px solid var(--pl-card-border);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .modal-close:hover { color: #ffffff; border-color: var(--arsenal-gold); }
+    .modal-body { display: flex; flex-direction: column; gap: 12px; }
+    .modal-checkbox-label { display: flex; flex-direction: row; align-items: center; gap: 8px; font-size: 12px; color: #ffffff; cursor: pointer; }
+    .modal-checkbox-label input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: var(--arsenal-gold); flex: 0 0 auto; }
+    .modal-error { min-height: 16px; font-size: 12px; color: #ff7875; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 8px; }
+    .modal-footer .btn-sync { flex: 0 0 auto; min-width: 96px; }
+    .modal-footer .btn-sub { min-width: 72px; }
+    #json-text-input { min-height: 180px; }
+
     @media (max-width: 1280px) {
       .studio-layout { grid-template-columns: 1fr; }
       .control-panel { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--pl-card-border); }
@@ -427,9 +509,13 @@
       </div>
 
       <div class="panel-box">
-        <div class="btn-row">
+        <div class="btn-grid">
           <button class="btn-sync" onclick="syncDbOnly()">🔄 db 시트 동기화</button>
           <button class="btn-sub" onclick="saveLocalDraft()">임시저장</button>
+          <button class="btn-sub" onclick="openJsonModal()">📥 JSON 불러오기</button>
+          <button class="btn-sub" onclick="exportJsonFile()">📤 JSON 내보내기</button>
+          <button id="btn-save-all-cards" class="btn-save-all" onclick="saveAllCardsAsImages()">📸 3장 전체 저장 (PNG)</button>
+          <button class="btn-sub btn-danger" onclick="resetCurrentMatch()">🗑️ 새 경기 초기화</button>
         </div>
         <div id="sync-status" class="status-text">대기 중...</div>
       </div>
@@ -476,14 +562,17 @@
           <label>ARS 스코어
             <input id="ctrl-ars-score" type="number" min="0" value="0" oninput="renderAll()">
           </label>
-          <label><span id="label-opp-score">OPP</span> 스코어
+          <label style="white-space: nowrap;"><span><span id="label-opp-score">OPP</span> 스코어</span>
             <input id="ctrl-opp-score" type="number" min="0" value="0" oninput="renderAll()">
           </label>
         </div>
+        <label>출처 (Source)
+          <input id="ctrl-source" type="text" value="Arsenal.com" placeholder="Arsenal.com" oninput="renderAll()">
+        </label>
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">2. 경기 스탯 (좌 ARS / 우 <span id="label-opp-stats">OPP</span>)</div>
+        <div class="panel-box-title"><span>2. 경기 스탯 (좌 ARS / 우 <span id="label-opp-stats">OPP</span>)</span></div>
         <div id="ctrl-stats-list"></div>
       </div>
 
@@ -541,7 +630,7 @@
           </div>
           <div id="stats-card-target"></div>
           <div class="footer-text">
-            <span>Source: <b>Arsenal.com</b></span>
+            <span class="card-source-wrap">Source: <b class="card-source-text">Arsenal.com</b></span>
             <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
@@ -553,7 +642,7 @@
           <div class="section-title">Starting XI</div>
           <div class="pitch" id="pitch-target"></div>
           <div class="footer-text">
-            <span>Source: <b>Arsenal.com</b></span>
+            <span class="card-source-wrap">Source: <b class="card-source-text">Arsenal.com</b></span>
             <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
@@ -567,7 +656,7 @@
             <div class="v-timeline-line"></div>
           </div>
           <div class="footer-text">
-            <span>Source: <b>Arsenal.com</b></span>
+            <span class="card-source-wrap">Source: <b class="card-source-text">Arsenal.com</b></span>
             <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
@@ -575,9 +664,49 @@
     </main>
   </div>
 
+  <div id="json-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="json-modal-title">
+      <div class="modal-header">
+        <h2 id="json-modal-title" class="modal-title">📥 JSON 불러오기</h2>
+        <button type="button" class="modal-close" onclick="closeJsonModal()" aria-label="닫기">✕</button>
+      </div>
+      <div class="modal-body">
+        <label>JSON 파일 선택
+          <input id="json-file-input" type="file" accept=".json,application/json" onchange="handleJsonFileSelect(this)">
+        </label>
+        <label>또는 JSON 텍스트 붙여넣기
+          <textarea id="json-text-input" rows="12" placeholder='{ "match": { ... }, "stats": { ... }, "lineup": [ ... ], "bench": [ ... ], "events": [ ... ] }'></textarea>
+        </label>
+        <label class="modal-checkbox-label">
+          <input id="json-autosave-checkbox" type="checkbox" checked>
+          불러온 내용으로 브라우저 임시저장(localStorage) 자동 덮어쓰기
+        </label>
+        <div id="json-modal-error" class="modal-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-sub" onclick="closeJsonModal()">취소</button>
+        <button type="button" class="btn-sync" onclick="applyJsonFromModal()">적용</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SPREADSHEET_ID = "1REyXSsN96gJ8u7IQxhNEvzUBQubyaNjA_XxCk0lABQs";
     const DRAFT_KEY = "arsenal_studio_draft_v4";
+
+    const STAT_KEY_MAP = {
+      "Total Shots": "totalShots",
+      "Shots on Target": "shotsOnTarget",
+      "Big Chances": "bigChances",
+      "Corners": "corners",
+      "Pass Completion": "passCompletion",
+      "Fouls": "fouls",
+      "Offsides": "offsides",
+      "Yellow Cards": "yellowCards",
+      "Red Cards": "redCards"
+    };
+
+    const EVENT_TYPES = ["GOAL", "SUB", "YC", "RC", "OG"];
 
     const POSITION_COORDS = {
       GK:  { x: 10, y: 50 },
@@ -626,15 +755,99 @@
     let benchState = Array.from({ length: 9 }, () => ({ num: "" }));
     let timelineEvents = []; // { rawTime, type, team, p1Num, p1Name, p2Num, p2Name }
 
+    function setStatus(message) {
+      const el = document.getElementById("sync-status");
+      if (el) el.textContent = message;
+    }
+
+    function sanitizeFilePart(str, fallback = "Match") {
+      const cleaned = String(str == null ? "" : str).replace(/[^a-zA-Z0-9_-]/g, "");
+      return cleaned || fallback;
+    }
+
+    function buildFileBaseName() {
+      const compType = sanitizeFilePart(document.getElementById("ctrl-comp-type").value, "PL");
+      const round = sanitizeFilePart(document.getElementById("ctrl-comp-round").value, "Match");
+      const oppAbbr = sanitizeFilePart(getOppAbbr(), "OPP");
+      return `Arsenal_${compType}_${round}_${oppAbbr}`;
+    }
+
     function saveCardAsImage(elementId, fileName) {
       const el = document.getElementById(elementId);
-      if (!el) return;
-      html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#190022" }).then(canvas => {
+      if (!el) return Promise.reject(new Error(`저장할 카드 영역을 찾을 수 없습니다: ${elementId}`));
+      return html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#190022" }).then(canvas => {
         const a = document.createElement("a");
         a.download = fileName;
         a.href = canvas.toDataURL("image/png");
+        document.body.appendChild(a);
         a.click();
+        document.body.removeChild(a);
+        return canvas;
       });
+    }
+
+    async function saveAllCardsAsImages() {
+      const btn = document.getElementById("btn-save-all-cards");
+      const originalText = btn ? btn.textContent : "";
+      if (btn) { btn.disabled = true; btn.textContent = "⏳ 3장 저장 준비 중..."; }
+      try {
+        const base = buildFileBaseName();
+        const targets = [
+          { id: "capture-area-stats", suffix: "stats", label: "스탯 카드" },
+          { id: "capture-area-pitch", suffix: "starting-xi", label: "선발 XI 카드" },
+          { id: "capture-area-vtl", suffix: "timeline", label: "타임라인 카드" }
+        ];
+        for (let i = 0; i < targets.length; i++) {
+          const t = targets[i];
+          if (btn) btn.textContent = `⏳ 저장 중 (${i + 1}/${targets.length}) ${t.label}...`;
+          await saveCardAsImage(t.id, `${base}_${t.suffix}.png`);
+          if (i < targets.length - 1) await new Promise(resolve => setTimeout(resolve, 400));
+        }
+        setStatus(`📸 3장 전체 저장 완료 (${base}_stats.png / _starting-xi.png / _timeline.png)`);
+      } catch (err) {
+        console.error(err);
+        setStatus("❌ 카드 저장 중 오류가 발생했습니다. 콘솔을 확인해 주세요.");
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = originalText; }
+      }
+    }
+
+    function resetCurrentMatch() {
+      if (!confirm("현재 입력한 경기 정보와 브라우저 임시저장을 모두 초기화할까요?")) return;
+      statsState = STAT_NAMES.map(name => ({ name, ars: "0", opp: "0" }));
+      lineupState = DEFAULT_POSITIONS.map(pos => ({ pos, num: "" }));
+      benchState = Array.from({ length: 9 }, () => ({ num: "" }));
+      timelineEvents = [];
+
+      const fieldIds = [
+        "ctrl-comp-type", "ctrl-comp-round", "ctrl-away-team", "ctrl-opp-abbr", "ctrl-ha",
+        "ctrl-stadium", "ctrl-kst-datetime", "ctrl-ars-score", "ctrl-opp-score", "ctrl-source"
+      ];
+      fieldIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (el.tagName === "SELECT") {
+          const defOpt = Array.from(el.options).find(o => o.defaultSelected) || el.options[0];
+          el.value = defOpt ? defOpt.value : "";
+        } else {
+          el.value = el.defaultValue;
+        }
+      });
+      const sourceEl = document.getElementById("ctrl-source");
+      if (sourceEl) sourceEl.value = "Arsenal.com";
+      const evtTimeEl = document.getElementById("evt-time");
+      if (evtTimeEl) evtTimeEl.value = "";
+
+      try { localStorage.removeItem(DRAFT_KEY); } catch (e) { console.error(e); }
+
+      renderStatsInputs();
+      renderLineupInputs();
+      renderBenchInputs();
+      renderTimelinePlayerInputs();
+      renderEventListControl();
+      handleAbbrInput();
+      renderAll();
+      setStatus("🗑️ 새 경기 초기화 완료");
     }
 
     function parseCSVRows(text) {
@@ -654,7 +867,7 @@
 
     async function syncDbOnly() {
       const statusEl = document.getElementById("sync-status");
-      statusEl.innerText = "db 시트 불러오는 중...";
+      statusEl.textContent = "db 시트 불러오는 중...";
       try {
         const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=db&t=${Date.now()}`;
         const res = await fetch(url);
@@ -666,9 +879,9 @@
         renderBenchInputs();
         renderTimelinePlayerInputs();
         renderAll();
-        statusEl.innerText = `✅ db 동기화 완료 (${arsenalSquad.length}명 · ${new Date().toLocaleTimeString("ko-KR")})`;
+        statusEl.textContent = `✅ db 동기화 완료 (${arsenalSquad.length}명 · ${new Date().toLocaleTimeString("ko-KR")})`;
       } catch (err) {
-        statusEl.innerText = "❌ db 불러오기 실패 (공유 권한 확인)";
+        statusEl.textContent = "❌ db 불러오기 실패 (공유 권한 확인)";
         console.error(err);
       }
     }
@@ -831,11 +1044,11 @@
 
     function handleAbbrInput() {
       const abbr = getOppAbbr();
-      document.getElementById("label-opp-score").innerText = abbr;
-      document.getElementById("label-opp-stats").innerText = abbr;
+      document.getElementById("label-opp-score").textContent = abbr;
+      document.getElementById("label-opp-stats").textContent = abbr;
       const opt = document.getElementById("evt-team-opp-opt");
       opt.value = abbr;
-      opt.innerText = abbr;
+      opt.textContent = abbr;
       renderTimelinePlayerInputs();
       renderAll();
     }
@@ -925,7 +1138,7 @@
     }
 
     function addTimelineEvent() {
-      const rawTime = document.getElementById("evt-time").value.trim();
+      const rawTime = normalizeEventTime(document.getElementById("evt-time").value);
       const type = document.getElementById("evt-type").value;
       const team = document.getElementById("evt-team").value || getOppAbbr();
       const p1Raw = document.getElementById("evt-p1").value.trim();
@@ -990,9 +1203,9 @@
       const arsScore = document.getElementById("ctrl-ars-score").value || "0";
       const oppScore = document.getElementById("ctrl-opp-score").value || "0";
 
-      document.getElementById("home-team-stats").innerText = isAway ? oppName : "Arsenal";
-      document.getElementById("away-team-stats").innerText = isAway ? "Arsenal" : oppName;
-      document.getElementById("score-stats").innerText = isAway ? `${oppScore} - ${arsScore}` : `${arsScore} - ${oppScore}`;
+      document.getElementById("home-team-stats").textContent = isAway ? oppName : "Arsenal";
+      document.getElementById("away-team-stats").textContent = isAway ? "Arsenal" : oppName;
+      document.getElementById("score-stats").textContent = isAway ? `${oppScore} - ${arsScore}` : `${arsScore} - ${oppScore}`;
     }
 
     function renderStatsCard() {
@@ -1014,8 +1227,8 @@
         const hVal = parseFloat(String(s.ars).replace("%", "")) || 0;
         const aVal = parseFloat(String(s.opp).replace("%", "")) || 0;
         const total = hVal + aVal;
-        const hW = total > 0 ? (hVal / total) * 100 : 50;
-        const aW = total > 0 ? (aVal / total) * 100 : 50;
+        const hW = total > 0 ? (hVal / total) * 100 : 0;
+        const aW = total > 0 ? (aVal / total) * 100 : 0;
 
         const leftVal = isAway ? s.opp : s.ars;
         const rightVal = isAway ? s.ars : s.opp;
@@ -1046,7 +1259,7 @@
       `;
 
       const isAway = document.getElementById("ctrl-ha").value.toLowerCase() === "away";
-      document.querySelector("#capture-area-pitch .section-title").innerText = "Starting XI";
+      document.querySelector("#capture-area-pitch .section-title").textContent = "Starting XI";
 
       lineupState.forEach(slot => {
         const coord = POSITION_COORDS[slot.pos] || { x: 50, y: 50 };
@@ -1159,7 +1372,357 @@
       });
     }
 
-    function saveLocalDraft() {
+    // ─────────────────────────────────────────────
+    // JSON 불러오기 / 내보내기 어댑터
+    // ─────────────────────────────────────────────
+    function normalizeEventTime(input) {
+      return String(input == null ? "" : input)
+        .replace(/['’‘"]/g, " ")
+        .replace(/\+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function formatEventTimeForJson(rawTime) {
+      const normalized = normalizeEventTime(rawTime);
+      if (!normalized) return "";
+      const parts = normalized.split(" ");
+      return parts.length > 1 && parts[1] ? `${parts[0]}+${parts[1]}` : parts[0];
+    }
+
+    function toNumberOrNull(value) {
+      if (value == null) return null;
+      const str = String(value).trim().replace(/^#/, "");
+      if (!str) return null;
+      const n = Number(str);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function toNonNegativeIntString(value) {
+      const n = parseInt(String(value == null ? "" : value).trim(), 10);
+      return Number.isFinite(n) && n >= 0 ? String(n) : "0";
+    }
+
+    function statValueToString(value) {
+      if (value == null || value === "") return "0";
+      return String(value);
+    }
+
+    function normalizeShirtNumber(value) {
+      if (value == null) return "";
+      return String(value).trim().replace(/^#/, "");
+    }
+
+    function normalizeEventType(type) {
+      const raw = String(type == null ? "" : type).trim().toUpperCase();
+      const alias = {
+        "GOAL": "GOAL", "G": "GOAL",
+        "SUB": "SUB", "SUBSTITUTION": "SUB",
+        "YC": "YC", "YELLOW": "YC", "YELLOW CARD": "YC",
+        "RC": "RC", "RED": "RC", "RED CARD": "RC",
+        "OG": "OG", "OWN GOAL": "OG"
+      };
+      return alias[raw] || (EVENT_TYPES.includes(raw) ? raw : "GOAL");
+    }
+
+    function normalizeKstDateTime(value) {
+      const str = String(value == null ? "" : value).trim();
+      const m = str.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})/);
+      return m ? `${m[1]}T${m[2]}` : "";
+    }
+
+    function setSelectValue(id, value, fallback) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      let v = value != null ? String(value).trim() : "";
+      if (!v) v = fallback;
+      if (!Array.from(el.options).some(o => o.value === v)) {
+        const opt = document.createElement("option");
+        opt.value = v;
+        opt.textContent = v;
+        el.appendChild(opt);
+      }
+      el.value = v;
+    }
+
+    function exportStateToJsonObject() {
+      const val = id => {
+        const el = document.getElementById(id);
+        return el ? el.value.trim() : "";
+      };
+
+      const match = {
+        compType: val("ctrl-comp-type") || "PL",
+        round: val("ctrl-comp-round"),
+        oppTeam: val("ctrl-away-team"),
+        oppAbbr: getOppAbbr(),
+        ha: val("ctrl-ha") || "Home",
+        stadium: val("ctrl-stadium"),
+        kstDateTime: val("ctrl-kst-datetime"),
+        arsScore: Number(toNonNegativeIntString(val("ctrl-ars-score"))),
+        oppScore: Number(toNonNegativeIntString(val("ctrl-opp-score"))),
+        source: val("ctrl-source") || "Arsenal.com"
+      };
+
+      const stats = {};
+      STAT_NAMES.forEach(name => {
+        const key = STAT_KEY_MAP[name];
+        if (!key) return;
+        const item = statsState.find(s => s.name === name) || { ars: "0", opp: "0" };
+        stats[key] = [
+          statValueToString(item.ars),
+          statValueToString(item.opp)
+        ];
+      });
+
+      const lineup = lineupState.map(slot => ({
+        pos: slot.pos,
+        num: toNumberOrNull(slot.num)
+      }));
+
+      const bench = benchState
+        .map(slot => toNumberOrNull(slot && slot.num))
+        .filter(n => n !== null);
+
+      const events = timelineEvents.map(e => {
+        const isArs = e.team === "ARS";
+        return {
+          time: formatEventTimeForJson(e.rawTime),
+          type: e.type,
+          team: isArs ? "ARS" : "OPP",
+          p1: isArs ? toNumberOrNull(e.p1Num) : (e.p1Name ? String(e.p1Name) : null),
+          p2: isArs ? toNumberOrNull(e.p2Num) : (e.p2Name ? String(e.p2Name) : null)
+        };
+      });
+
+      return { match, stats, lineup, bench, events };
+    }
+
+    function applyJsonObjectToState(data) {
+      if (!data || typeof data !== "object" || Array.isArray(data)) {
+        throw new Error("JSON 최상위는 객체여야 합니다.");
+      }
+      const match = (data.match && typeof data.match === "object") ? data.match : {};
+
+      const setInputValue = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.value = value;
+      };
+
+      // 1) match → DOM 먼저 채우고 handleAbbrInput()
+      setSelectValue("ctrl-comp-type", match.compType, "PL");
+      setInputValue("ctrl-comp-round", match.round != null ? String(match.round) : "");
+      setInputValue("ctrl-away-team", match.oppTeam != null ? String(match.oppTeam) : "");
+      setInputValue("ctrl-opp-abbr", match.oppAbbr != null ? String(match.oppAbbr).trim().toUpperCase() : "");
+      const haRaw = match.ha != null ? String(match.ha).trim().toLowerCase() : "";
+      setSelectValue("ctrl-ha", haRaw === "away" ? "Away" : "Home", "Home");
+      setInputValue("ctrl-stadium", match.stadium != null ? String(match.stadium) : "");
+      setInputValue("ctrl-kst-datetime", normalizeKstDateTime(match.kstDateTime));
+      setInputValue("ctrl-ars-score", toNonNegativeIntString(match.arsScore));
+      setInputValue("ctrl-opp-score", toNonNegativeIntString(match.oppScore));
+      setInputValue("ctrl-source", match.source != null && String(match.source).trim() ? String(match.source) : "Arsenal.com");
+
+      handleAbbrInput();
+
+      // 2) stats → statsState
+      const statsIn = (data.stats && typeof data.stats === "object" && !Array.isArray(data.stats)) ? data.stats : {};
+      statsState = STAT_NAMES.map(name => {
+        const pair = statsIn[STAT_KEY_MAP[name]];
+        const arr = Array.isArray(pair) ? pair : [];
+        return { name, ars: statValueToString(arr[0]), opp: statValueToString(arr[1]) };
+      });
+
+      // 3) lineup → lineupState (길이 11)
+      const lineupIn = Array.isArray(data.lineup) ? data.lineup : [];
+      lineupState = Array.from({ length: 11 }, (_, i) => {
+        const item = lineupIn[i];
+        const pos = item && item.pos ? String(item.pos).trim() : (DEFAULT_POSITIONS[i] || "ST");
+        const num = item && item.num != null && item.num !== "" ? String(item.num).trim() : "";
+        return { pos, num };
+      });
+
+      // 4) bench → benchState (길이 9 고정)
+      const benchIn = Array.isArray(data.bench) ? data.bench : [];
+      benchState = Array.from({ length: 9 }, (_, i) => {
+        const item = benchIn[i];
+        let num = "";
+        if (item != null && item !== "") {
+          num = (typeof item === "object") ? (item.num != null ? String(item.num).trim() : "") : String(item).trim();
+        }
+        return { num };
+      });
+
+      // 5) events → timelineEvents
+      const oppAbbr = getOppAbbr();
+      const eventsIn = Array.isArray(data.events) ? data.events : [];
+      timelineEvents = [];
+      eventsIn.forEach(raw => {
+        if (!raw || typeof raw !== "object") return;
+        const timeSource = raw.time != null ? raw.time : raw.rawTime;
+        const rawTime = normalizeEventTime(timeSource);
+        if (!rawTime) return;
+        const type = normalizeEventType(raw.type);
+        const teamInput = raw.team != null ? String(raw.team).trim() : "";
+        const teamUpper = teamInput.toUpperCase();
+        let team;
+        if (teamUpper === "ARS") team = "ARS";
+        else if (teamUpper === "" || teamUpper === "OPP") team = oppAbbr;
+        else team = teamInput;
+
+        if (team === "ARS") {
+          const p1Num = normalizeShirtNumber(raw.p1);
+          const p2Num = normalizeShirtNumber(raw.p2);
+          timelineEvents.push({
+            rawTime, type, team,
+            p1Num, p1Name: vlookupPlayerName(p1Num),
+            p2Num, p2Name: vlookupPlayerName(p2Num)
+          });
+        } else {
+          const p1Name = raw.p1 != null ? String(raw.p1).trim() : "";
+          const p2Name = raw.p2 != null ? String(raw.p2).trim() : "";
+          timelineEvents.push({
+            rawTime, type, team,
+            p1Num: "", p1Name,
+            p2Num: "", p2Name
+          });
+        }
+      });
+
+      // 6) dedupe 후 전체 렌더
+      dedupeSquadState();
+      renderStatsInputs();
+      renderLineupInputs();
+      renderBenchInputs();
+      renderTimelinePlayerInputs();
+      renderEventListControl();
+      renderAll();
+
+      // 7) DB 미등록 등번호 경고 (중단/삭제 없음)
+      const missingNums = new Set();
+      const checkNum = num => {
+        const n = normalizeShirtNumber(num);
+        if (n && !vlookupPlayerName(n)) missingNums.add(n);
+      };
+      lineupState.forEach(slot => checkNum(slot.num));
+      benchState.forEach(slot => checkNum(slot.num));
+      timelineEvents.forEach(evt => {
+        if (evt.team === "ARS") {
+          checkNum(evt.p1Num);
+          checkNum(evt.p2Num);
+        }
+      });
+
+      // 8) 모달 옵션에 따라 임시저장 자동 덮어쓰기
+      const autoSaveEl = document.getElementById("json-autosave-checkbox");
+      if (!autoSaveEl || autoSaveEl.checked) saveLocalDraft(true);
+
+      if (missingNums.size > 0) {
+        setStatus(`⚠️ JSON 적용 완료 (DB 미등록 등번호: ${Array.from(missingNums).map(n => `#${n}`).join(", ")})`);
+      } else {
+        setStatus("✅ JSON 불러오기 완료");
+      }
+      return missingNums;
+    }
+
+    function openJsonModal() {
+      const modal = document.getElementById("json-modal");
+      if (!modal) return;
+      const errEl = document.getElementById("json-modal-error");
+      if (errEl) errEl.textContent = "";
+      const fileEl = document.getElementById("json-file-input");
+      if (fileEl) fileEl.value = "";
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+      const textEl = document.getElementById("json-text-input");
+      if (textEl) textEl.focus();
+    }
+
+    function closeJsonModal() {
+      const modal = document.getElementById("json-modal");
+      if (!modal) return;
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+      const errEl = document.getElementById("json-modal-error");
+      if (errEl) errEl.textContent = "";
+    }
+
+    function isJsonModalOpen() {
+      const modal = document.getElementById("json-modal");
+      return !!(modal && modal.classList.contains("open"));
+    }
+
+    function handleJsonFileSelect(input) {
+      const errEl = document.getElementById("json-modal-error");
+      if (errEl) errEl.textContent = "";
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const textEl = document.getElementById("json-text-input");
+        if (textEl) textEl.value = String(reader.result || "");
+      };
+      reader.onerror = () => {
+        if (errEl) errEl.textContent = "❌ 파일을 읽지 못했습니다.";
+      };
+      reader.readAsText(file);
+    }
+
+    function applyJsonFromModal() {
+      const textEl = document.getElementById("json-text-input");
+      const errEl = document.getElementById("json-modal-error");
+      const raw = textEl ? textEl.value.trim() : "";
+      if (!raw) {
+        if (errEl) errEl.textContent = "❌ JSON 내용을 입력하거나 파일을 선택해 주세요.";
+        return;
+      }
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (err) {
+        if (errEl) errEl.textContent = `❌ JSON 파싱 오류: ${err.message}`;
+        return;
+      }
+      try {
+        applyJsonObjectToState(data);
+      } catch (err) {
+        console.error(err);
+        if (errEl) errEl.textContent = `❌ JSON 적용 오류: ${err.message}`;
+        return;
+      }
+      if (textEl) textEl.value = "";
+      const fileEl = document.getElementById("json-file-input");
+      if (fileEl) fileEl.value = "";
+      closeJsonModal();
+    }
+
+    function exportJsonFile() {
+      const data = exportStateToJsonObject();
+      const fileName = `${buildFileBaseName()}.json`;
+      const jsonText = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonText], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setStatus(`📤 JSON 내보내기 완료 (${fileName})`);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if ((e.key === "Escape" || e.key === "Esc") && isJsonModalOpen()) closeJsonModal();
+    });
+    (function bindJsonModalBackdrop() {
+      const modal = document.getElementById("json-modal");
+      if (!modal) return;
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeJsonModal();
+      });
+    })();
+
+    function saveLocalDraft(silent) {
       const draft = {
         compType: document.getElementById("ctrl-comp-type").value,
         compRound: document.getElementById("ctrl-comp-round").value,
@@ -1170,13 +1733,18 @@
         kstDateTime: document.getElementById("ctrl-kst-datetime").value,
         arsScore: document.getElementById("ctrl-ars-score").value,
         oppScore: document.getElementById("ctrl-opp-score").value,
+        source: document.getElementById("ctrl-source").value,
         statsState,
         lineupState,
         benchState,
         timelineEvents
       };
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-      document.getElementById("sync-status").innerText = "💾 브라우저 임시저장 완료";
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      } catch (e) {
+        console.error(e);
+      }
+      if (silent !== true) setStatus("💾 브라우저 임시저장 완료");
     }
 
     function loadLocalDraft() {
@@ -1193,10 +1761,13 @@
         document.getElementById("ctrl-kst-datetime").value = d.kstDateTime || "2026-12-22T01:30";
         document.getElementById("ctrl-ars-score").value = d.arsScore || "0";
         document.getElementById("ctrl-opp-score").value = d.oppScore || "0";
+        document.getElementById("ctrl-source").value = d.source != null ? d.source : "Arsenal.com";
         if (Array.isArray(d.statsState)) statsState = d.statsState;
         if (Array.isArray(d.lineupState)) lineupState = d.lineupState;
         if (Array.isArray(d.benchState)) benchState = d.benchState.slice(0, 9);
-        if (Array.isArray(d.timelineEvents)) timelineEvents = d.timelineEvents;
+        if (Array.isArray(d.timelineEvents)) {
+          timelineEvents = d.timelineEvents.map(e => ({ ...e, rawTime: normalizeEventTime(e.rawTime) }));
+        }
         dedupeSquadState();
       } catch (e) {
         console.error(e);
@@ -1208,6 +1779,11 @@
       renderStatsCard();
       renderPitch();
       renderTimeline();
+      const sourceEl = document.getElementById("ctrl-source");
+      const source = (sourceEl && sourceEl.value.trim()) || "Arsenal.com";
+      document.querySelectorAll(".card-source-text").forEach(el => {
+        el.textContent = source;
+      });
     }
 
     window.onload = () => {
