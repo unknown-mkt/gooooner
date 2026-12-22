@@ -166,6 +166,10 @@
       border-color: var(--arsenal-gold);
     }
 
+    select option:disabled {
+      color: #6f5b78;
+    }
+
     .btn-row { display: flex; gap: 8px; }
 
     .btn-sync {
@@ -419,7 +423,7 @@
     <aside class="control-panel">
       <div class="panel-header">
         <h1>⚽ Arsenal Match Studio</h1>
-        <p>db 시트 VLOOKUP · KST 기준 · 좌표 내장</p>
+        <p>db 시트 VLOOKUP · 중복 방지 · 타임라인 스쿼드 연동</p>
       </div>
 
       <div class="panel-box">
@@ -484,23 +488,23 @@
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">3. 선발 XI (포지션 → 좌표 · 등번호 → 이름)</div>
+        <div class="panel-box-title">3. 선발 XI (중복 방지 · 포지션별 좌표)</div>
         <div id="ctrl-lineup-list"></div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">4. 후보 명단 (최대 9명 · 등번호 선택)</div>
+        <div class="panel-box-title">4. 후보 명단 (선발 제외 · 최대 9명)</div>
         <div id="ctrl-bench-list"></div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">5. 타임라인 이벤트</div>
+        <div class="panel-box-title">5. 타임라인 이벤트 (스쿼드 연동)</div>
         <div class="field-grid-2">
           <label>시간 (예: 45 1 → 45+1')
             <input id="evt-time" type="text" placeholder="45 1">
           </label>
           <label>이벤트
-            <select id="evt-type">
+            <select id="evt-type" onchange="renderTimelinePlayerInputs()">
               <option value="GOAL">GOAL</option>
               <option value="SUB">SUB</option>
               <option value="YC">YC</option>
@@ -509,25 +513,17 @@
             </select>
           </label>
         </div>
-        <div class="field-grid-2">
-          <label>팀
-            <select id="evt-team">
-              <option value="ARS">ARS</option>
-              <option id="evt-team-opp-opt" value="OPP">OPP</option>
-            </select>
-          </label>
-          <label>선수 1 / OUT (공란 시 상대팀)
-            <input id="evt-p1" list="player-datalist" placeholder="선수 선택 또는 공란">
-          </label>
-        </div>
-        <label>도움(Ast) / IN 선수
-          <input id="evt-p2" list="player-datalist" placeholder="선택 사항">
+        <label>팀
+          <select id="evt-team" onchange="renderTimelinePlayerInputs()">
+            <option value="ARS">ARS</option>
+            <option id="evt-team-opp-opt" value="OPP">OPP</option>
+          </select>
         </label>
+        <div id="evt-player-fields" class="field-grid-2"></div>
         <button class="btn-sync" onclick="addTimelineEvent()">+ 이벤트 추가</button>
         <div id="ctrl-event-list" class="event-list"></div>
       </div>
 
-      <datalist id="player-datalist"></datalist>
       <datalist id="team-datalist"></datalist>
       <datalist id="stadium-datalist"></datalist>
     </aside>
@@ -581,9 +577,8 @@
 
   <script>
     const SPREADSHEET_ID = "1REyXSsN96gJ8u7IQxhNEvzUBQubyaNjA_XxCk0lABQs";
-    const DRAFT_KEY = "arsenal_studio_draft_v3";
+    const DRAFT_KEY = "arsenal_studio_draft_v4";
 
-    // index 내부 포지션별 좌표 테이블
     const POSITION_COORDS = {
       GK:  { x: 10, y: 50 },
       LB:  { x: 28, y: 18 },
@@ -621,15 +616,15 @@
 
     const DEFAULT_POSITIONS = ["GK", "LB", "LCB", "RCB", "RB", "LDM", "RDM", "CAM", "LW", "RW", "ST"];
 
-    let arsenalSquad = [];       // [{ num, name, pos }]
-    let playerByNum = {};        // VLOOKUP: { "1": "David Raya", ... }
+    let arsenalSquad = [];
+    let playerByNum = {};
     let teamAbbrMap = {};
     let teamStadiumMap = {};
 
     let statsState = STAT_NAMES.map(name => ({ name, ars: "0", opp: "0" }));
     let lineupState = DEFAULT_POSITIONS.map(pos => ({ pos, num: "" }));
     let benchState = Array.from({ length: 9 }, () => ({ num: "" }));
-    let timelineEvents = [];
+    let timelineEvents = []; // { rawTime, type, team, p1Num, p1Name, p2Num, p2Name }
 
     function saveCardAsImage(elementId, fileName) {
       const el = document.getElementById(elementId);
@@ -666,9 +661,11 @@
         if (!res.ok) throw new Error("db fetch failed");
         const rows = parseCSVRows(await res.text());
         populateFromDb(rows);
+        dedupeSquadState();
         renderLineupInputs();
         renderBenchInputs();
-        renderPitch();
+        renderTimelinePlayerInputs();
+        renderAll();
         statusEl.innerText = `✅ db 동기화 완료 (${arsenalSquad.length}명 · ${new Date().toLocaleTimeString("ko-KR")})`;
       } catch (err) {
         statusEl.innerText = "❌ db 불러오기 실패 (공유 권한 확인)";
@@ -677,7 +674,6 @@
     }
 
     function populateFromDb(rows) {
-      const players = new Set();
       const teams = new Set();
       const stadiums = new Set();
       const squad = [];
@@ -693,14 +689,11 @@
         const name = (r[2] || "").trim();
         const pos = (r[3] || "").trim();
 
-        // db A:D 아스널 선수 목록 (임대 ON LOAN 제외)
         if (num && name && pos.toUpperCase() !== "ON LOAN") {
           squad.push({ num, name, pos });
           if (!numMap[num]) numMap[num] = name;
-          players.add(name);
         }
 
-        // db K:M 팀/약칭/경기장
         if (r[10] && r[10].trim() !== "etc.") {
           const tName = r[10].trim();
           const tAbbr = (r[11] || "").trim();
@@ -717,7 +710,6 @@
       arsenalSquad = squad;
       playerByNum = numMap;
 
-      document.getElementById("player-datalist").innerHTML = Array.from(players).map(v => `<option value="${v}">`).join("");
       document.getElementById("team-datalist").innerHTML = Array.from(teams).map(v => `<option value="${v}">`).join("");
       document.getElementById("stadium-datalist").innerHTML = Array.from(stadiums).map(v => `<option value="${v}">`).join("");
     }
@@ -727,12 +719,71 @@
       return playerByNum[String(num).trim()] || "";
     }
 
-    function buildNumberOptions(selectedNum) {
+    function getUsedNumbers(excludeGroup, excludeIndex) {
+      const used = new Set();
+      lineupState.forEach((slot, idx) => {
+        if (slot.num && !(excludeGroup === "lineup" && idx === excludeIndex)) {
+          used.add(String(slot.num));
+        }
+      });
+      benchState.forEach((slot, idx) => {
+        if (slot.num && !(excludeGroup === "bench" && idx === excludeIndex)) {
+          used.add(String(slot.num));
+        }
+      });
+      return used;
+    }
+
+    function dedupeSquadState() {
+      const seen = new Set();
+      lineupState.forEach(slot => {
+        if (!slot.num) return;
+        if (seen.has(slot.num)) slot.num = "";
+        else seen.add(slot.num);
+      });
+      benchState.forEach(slot => {
+        if (!slot.num) return;
+        if (seen.has(slot.num)) slot.num = "";
+        else seen.add(slot.num);
+      });
+    }
+
+    function buildNumberOptions(selectedNum, usedSet) {
       const opts = [`<option value="">번호 선택</option>`];
       arsenalSquad.forEach(p => {
-        const sel = p.num === selectedNum ? "selected" : "";
-        opts.push(`<option value="${p.num}" ${sel}>#${p.num} ${p.name}</option>`);
+        const isSelected = p.num === selectedNum;
+        const isDisabled = !isSelected && usedSet.has(p.num);
+        const selAttr = isSelected ? "selected" : "";
+        const disAttr = isDisabled ? "disabled" : "";
+        const suffix = isDisabled ? " (선택됨)" : "";
+        opts.push(`<option value="${p.num}" ${selAttr} ${disAttr}>#${p.num} ${p.name}${suffix}</option>`);
       });
+      return opts.join("");
+    }
+
+    function buildMatchdaySquadOptions(placeholder = "번호 선택") {
+      const starting = lineupState.filter(s => s.num);
+      const subs = benchState.filter(s => s.num);
+      const opts = [`<option value="">${placeholder}</option>`];
+
+      if (starting.length) {
+        opts.push(`<optgroup label="선발 XI">`);
+        starting.forEach(s => {
+          const name = vlookupPlayerName(s.num);
+          opts.push(`<option value="${s.num}">#${s.num} ${name} (${s.pos})</option>`);
+        });
+        opts.push(`</optgroup>`);
+      }
+
+      if (subs.length) {
+        opts.push(`<optgroup label="후보">`);
+        subs.forEach((s, idx) => {
+          const name = vlookupPlayerName(s.num);
+          opts.push(`<option value="${s.num}">#${s.num} ${name} (Sub ${idx + 1})</option>`);
+        });
+        opts.push(`</optgroup>`);
+      }
+
       return opts.join("");
     }
 
@@ -741,6 +792,23 @@
         const sel = pos === selectedPos ? "selected" : "";
         return `<option value="${pos}" ${sel}>${pos}</option>`;
       }).join("");
+    }
+
+    function onSlotNumberChange(group, idx, newNum) {
+      if (newNum && getUsedNumbers(group, idx).has(String(newNum))) {
+        alert("이미 선발 또는 후보에 선택된 선수입니다.");
+        renderLineupInputs();
+        renderBenchInputs();
+        return;
+      }
+      if (group === "lineup") lineupState[idx].num = newNum;
+      else benchState[idx].num = newNum;
+
+      renderLineupInputs();
+      renderBenchInputs();
+      renderTimelinePlayerInputs();
+      renderPitch();
+      renderTimeline();
     }
 
     function getOppAbbr() {
@@ -768,6 +836,7 @@
       const opt = document.getElementById("evt-team-opp-opt");
       opt.value = abbr;
       opt.innerText = abbr;
+      renderTimelinePlayerInputs();
       renderAll();
     }
 
@@ -784,13 +853,14 @@
     function renderLineupInputs() {
       document.getElementById("ctrl-lineup-list").innerHTML = lineupState.map((slot, idx) => {
         const resolved = vlookupPlayerName(slot.num);
+        const usedSet = getUsedNumbers("lineup", idx);
         return `
           <div class="lineup-row">
-            <select onchange="lineupState[${idx}].pos = this.value; renderPitch();">
+            <select onchange="lineupState[${idx}].pos = this.value; renderTimelinePlayerInputs(); renderPitch();">
               ${buildPositionOptions(slot.pos)}
             </select>
-            <select onchange="lineupState[${idx}].num = this.value; renderLineupInputs(); renderPitch();">
-              ${buildNumberOptions(slot.num)}
+            <select onchange="onSlotNumberChange('lineup', ${idx}, this.value)">
+              ${buildNumberOptions(slot.num, usedSet)}
             </select>
             <span class="resolved-name" title="${resolved}">${resolved || "-"}</span>
           </div>
@@ -801,11 +871,12 @@
     function renderBenchInputs() {
       document.getElementById("ctrl-bench-list").innerHTML = benchState.map((slot, idx) => {
         const resolved = vlookupPlayerName(slot.num);
+        const usedSet = getUsedNumbers("bench", idx);
         return `
           <div class="bench-row">
             <span class="slot-label">Sub ${idx + 1}</span>
-            <select onchange="benchState[${idx}].num = this.value; renderBenchInputs(); renderPitch();">
-              ${buildNumberOptions(slot.num)}
+            <select onchange="onSlotNumberChange('bench', ${idx}, this.value)">
+              ${buildNumberOptions(slot.num, usedSet)}
             </select>
             <span class="resolved-name" title="${resolved}">${resolved || "-"}</span>
           </div>
@@ -813,18 +884,78 @@
       }).join("");
     }
 
+    function renderTimelinePlayerInputs() {
+      const box = document.getElementById("evt-player-fields");
+      const team = document.getElementById("evt-team").value;
+      const type = document.getElementById("evt-type").value;
+      const isArs = team === "ARS";
+
+      const p1Label = type === "SUB" ? "OUT 선수" : "선수 1 (득점/카드)";
+      const p2Label = type === "SUB" ? "IN 선수" : (type === "GOAL" ? "도움(Ast)" : "보조 (선택)");
+
+      if (isArs) {
+        box.innerHTML = `
+          <label>${p1Label}
+            <select id="evt-p1">${buildMatchdaySquadOptions("스쿼드 선택")}</select>
+          </label>
+          <label>${p2Label}
+            <select id="evt-p2">${buildMatchdaySquadOptions("없음")}</select>
+          </label>
+        `;
+      } else {
+        const oppAbbr = getOppAbbr();
+        box.innerHTML = `
+          <label>${p1Label} (공란 시 ${oppAbbr})
+            <input id="evt-p1" type="text" placeholder="${oppAbbr}">
+          </label>
+          <label>${p2Label}
+            <input id="evt-p2" type="text" placeholder="선택 사항">
+          </label>
+        `;
+      }
+    }
+
+    function resolveEventPlayerLabel(evt, slot) {
+      if (evt.team === "ARS") {
+        const num = slot === 1 ? evt.p1Num : evt.p2Num;
+        const fallback = slot === 1 ? evt.p1Name : evt.p2Name;
+        return (num && vlookupPlayerName(num)) || fallback || "";
+      }
+      return (slot === 1 ? evt.p1Name : evt.p2Name) || "";
+    }
+
     function addTimelineEvent() {
       const rawTime = document.getElementById("evt-time").value.trim();
       const type = document.getElementById("evt-type").value;
       const team = document.getElementById("evt-team").value || getOppAbbr();
-      const p1 = document.getElementById("evt-p1").value.trim() || (team !== "ARS" ? team : "");
-      const p2 = document.getElementById("evt-p2").value.trim();
+      const p1Raw = document.getElementById("evt-p1").value.trim();
+      const p2Raw = document.getElementById("evt-p2").value.trim();
       if (!rawTime) return;
 
-      timelineEvents.push({ rawTime, type, team, p1, p2 });
+      if (team === "ARS") {
+        timelineEvents.push({
+          rawTime,
+          type,
+          team,
+          p1Num: p1Raw,
+          p1Name: vlookupPlayerName(p1Raw),
+          p2Num: p2Raw,
+          p2Name: vlookupPlayerName(p2Raw)
+        });
+      } else {
+        timelineEvents.push({
+          rawTime,
+          type,
+          team,
+          p1Num: "",
+          p1Name: p1Raw || team,
+          p2Num: "",
+          p2Name: p2Raw
+        });
+      }
+
       document.getElementById("evt-time").value = "";
-      document.getElementById("evt-p1").value = "";
-      document.getElementById("evt-p2").value = "";
+      renderTimelinePlayerInputs();
       renderEventListControl();
       renderTimeline();
     }
@@ -838,7 +969,12 @@
     function renderEventListControl() {
       const box = document.getElementById("ctrl-event-list");
       box.innerHTML = timelineEvents.length
-        ? timelineEvents.map((e, idx) => `<div class="event-chip"><span><b>${e.rawTime}'</b> [${e.team}] ${e.type} · ${e.p1 || e.team}</span><button onclick="removeTimelineEvent(${idx})">삭제</button></div>`).join("")
+        ? timelineEvents.map((e, idx) => {
+            const p1 = resolveEventPlayerLabel(e, 1) || e.team;
+            const p2 = resolveEventPlayerLabel(e, 2);
+            const detail = p2 ? `${p1} / ${p2}` : p1;
+            return `<div class="event-chip"><span><b>${e.rawTime}'</b> [${e.team}] ${e.type} · ${detail}</span><button onclick="removeTimelineEvent(${idx})">삭제</button></div>`;
+          }).join("")
         : `<span class="status-text">등록된 이벤트가 없습니다.</span>`;
     }
 
@@ -957,8 +1093,10 @@
         const base = parseInt(parts[0], 10) || 0;
         const extra = parseInt(parts[1], 10) || 0;
         const display = extra ? `${base}+${extra}'` : `${base}'`;
-        if (e.type === "GOAL" && e.p1) goalCounts[e.p1] = (goalCounts[e.p1] || 0) + 1;
-        return { ...e, idx, base, extra, display };
+        const p1 = resolveEventPlayerLabel(e, 1);
+        const p2 = resolveEventPlayerLabel(e, 2);
+        if (e.type === "GOAL" && p1) goalCounts[p1] = (goalCounts[p1] || 0) + 1;
+        return { ...e, p1, p2, idx, base, extra, display };
       }).sort((a, b) => (a.base - b.base) || (a.extra - b.extra) || (a.idx - b.idx));
 
       const grouped = [];
@@ -1059,6 +1197,7 @@
         if (Array.isArray(d.lineupState)) lineupState = d.lineupState;
         if (Array.isArray(d.benchState)) benchState = d.benchState.slice(0, 9);
         if (Array.isArray(d.timelineEvents)) timelineEvents = d.timelineEvents;
+        dedupeSquadState();
       } catch (e) {
         console.error(e);
       }
@@ -1076,6 +1215,7 @@
       renderStatsInputs();
       renderLineupInputs();
       renderBenchInputs();
+      renderTimelinePlayerInputs();
       renderEventListControl();
       handleAbbrInput();
       syncDbOnly();
