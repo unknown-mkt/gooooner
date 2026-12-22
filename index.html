@@ -31,11 +31,10 @@
 
     .studio-layout {
       display: grid;
-      grid-template-columns: 390px 1fr;
+      grid-template-columns: 400px 1fr;
       min-height: 100vh;
     }
 
-    /* 좌측 컨트롤 패널 */
     .control-panel {
       position: sticky;
       top: 0;
@@ -91,7 +90,7 @@
 
     .stat-input-row {
       display: grid;
-      grid-template-columns: 76px 1fr 76px;
+      grid-template-columns: 74px 1fr 74px;
       align-items: center;
       gap: 8px;
     }
@@ -106,6 +105,24 @@
       text-overflow: ellipsis;
     }
 
+    .lineup-row {
+      display: grid;
+      grid-template-columns: 54px 56px 1fr 48px 48px;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .lineup-pos {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--arsenal-gold);
+      text-align: center;
+      background: #110018;
+      border: 1px solid var(--pl-card-border);
+      border-radius: 6px;
+      padding: 7px 4px;
+    }
+
     label {
       display: flex;
       flex-direction: column;
@@ -116,7 +133,7 @@
 
     input, select {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 9px;
       background: #110018;
       border: 1px solid var(--pl-card-border);
       color: #ffffff;
@@ -145,7 +162,6 @@
       cursor: pointer;
       font-size: 12px;
       white-space: nowrap;
-      transition: background-color 0.2s ease;
     }
 
     .btn-sync:hover {
@@ -204,7 +220,6 @@
       cursor: pointer;
     }
 
-    /* 우측 카드 미리보기 (원본 디자인 그대로 유지) */
     .preview-container {
       padding: 28px;
       display: flex;
@@ -331,432 +346,81 @@
       overflow: hidden;
     }
 
-    .pitch-line-center {
-      position: absolute; top: 0; bottom: 0; left: 50%;
-      width: 1px; background: rgba(209, 178, 128, 0.25);
-    }
+    .pitch-line-center { position: absolute; top: 0; bottom: 0; left: 50%; width: 1px; background: rgba(209, 178, 128, 0.25); }
+    .pitch-circle { position: absolute; top: 50%; left: 50%; width: 110px; height: 110px; border: 1px solid rgba(209, 178, 128, 0.25); border-radius: 50%; transform: translate(-50%, -50%); }
+    .pitch-area-left { position: absolute; top: 20%; bottom: 20%; left: 0; width: 16%; border: 1px solid rgba(209, 178, 128, 0.25); border-left: none; }
+    .pitch-area-right { position: absolute; top: 20%; bottom: 20%; right: 0; width: 16%; border: 1px solid rgba(209, 178, 128, 0.25); border-right: none; }
 
-    .pitch-circle {
-      position: absolute; top: 50%; left: 50%;
-      width: 110px; height: 110px;
-      border: 1px solid rgba(209, 178, 128, 0.25);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .pitch-area-left {
-      position: absolute; top: 20%; bottom: 20%; left: 0;
-      width: 16%;
-      border: 1px solid rgba(209, 178, 128, 0.25);
-      border-left: none;
-    }
-
-    .pitch-area-right {
-      position: absolute; top: 20%; bottom: 20%; right: 0;
-      width: 16%;
-      border: 1px solid rgba(209, 178, 128, 0.25);
-      border-right: none;
-    }
-
-    .player-badge {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      text-align: center;
-      z-index: 2;
-    }
-
+    .player-badge { position: absolute; transform: translate(-50%, -50%); text-align: center; z-index: 2; }
     .jersey {
       width: 42px; height: 42px;
       background: linear-gradient(135deg, var(--arsenal-red) 0%, var(--arsenal-red-dark) 100%);
       border: 2px solid var(--arsenal-gold);
       border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 15px;
-      color: white;
-      margin: 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 15px; color: white; margin: 0 auto;
       box-shadow: 0 6px 14px rgba(0,0,0,0.7);
     }
-
     .player-name {
-      font-size: 12px;
-      font-weight: 700;
-      color: #ffffff;
-      background: rgba(25, 0, 34, 0.95);
-      padding: 3px 8px;
-      border-radius: 6px;
-      margin-top: 5px;
-      white-space: nowrap;
-      border: 1px solid rgba(209, 178, 128, 0.4);
+      font-size: 12px; font-weight: 700; color: #ffffff;
+      background: rgba(25, 0, 34, 0.95); padding: 3px 8px; border-radius: 6px; margin-top: 5px;
+      white-space: nowrap; border: 1px solid rgba(209, 178, 128, 0.4);
       box-shadow: 0 4px 10px rgba(0,0,0,0.5);
     }
 
-    .v-timeline-container {
-      position: relative;
-      padding: 28px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 28px;
-      min-height: 320px;
-      width: 100%;
-    }
+    .v-timeline-container { position: relative; padding: 28px 0; display: flex; flex-direction: column; gap: 28px; min-height: 320px; width: 100%; }
+    .v-timeline-line { position: absolute; left: 50%; width: 2px; background: var(--arsenal-gold); transform: translateX(-50%); top: 36px; bottom: 36px; opacity: 0.3; z-index: 1; }
+    .v-timeline-item { position: relative; width: 100%; display: flex; justify-content: space-between; align-items: flex-start; }
+    .v-timeline-node { position: absolute; left: 50%; transform: translateX(-50%); top: 4px; z-index: 3; font-size: 14px; font-weight: 700; color: var(--arsenal-gold); white-space: nowrap; background: var(--pl-bg-dark); padding: 4px 8px; }
+    .v-timeline-node.boundary { z-index: 4; background: var(--pl-bg-dark); color: var(--pl-sub-text); font-size: 14px; font-weight: 400; letter-spacing: 1.5px; padding: 4px 10px; top: 2px; }
+    .v-timeline-side { width: 50%; box-sizing: border-box; font-size: 14px; line-height: 1.4; display: flex; flex-direction: column; gap: 12px; }
+    .v-timeline-side.left { padding-right: 60px; align-items: flex-end; }
+    .v-timeline-side.right { padding-left: 60px; align-items: flex-start; }
 
-    .v-timeline-line {
-      position: absolute;
-      left: 50%;
-      width: 2px;
-      background: var(--arsenal-gold);
-      transform: translateX(-50%);
-      top: 36px;
-      bottom: 36px;
-      opacity: 0.3;
-      z-index: 1;
-    }
-
-    .v-timeline-item {
-      position: relative;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-    }
-
-    .v-timeline-node {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      top: 4px;
-      z-index: 3;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--arsenal-gold);
-      white-space: nowrap;
-      background: var(--pl-bg-dark);
-      padding: 4px 8px;
-    }
-
-    .v-timeline-node.boundary {
-      z-index: 4;
-      background: var(--pl-bg-dark);
-      color: var(--pl-sub-text);
-      font-size: 14px;
-      font-weight: 400;
-      letter-spacing: 1.5px;
-      padding: 4px 10px;
-      top: 2px;
-    }
-
-    .v-timeline-side {
-      width: 50%;
-      box-sizing: border-box;
-      font-size: 14px;
-      line-height: 1.4;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .v-timeline-side.left {
-      padding-right: 60px;
-      align-items: flex-end;
-    }
-
-    .v-timeline-side.right {
-      padding-left: 60px;
-      align-items: flex-start;
-      margin-left: 0;
-    }
-
-    .event-card {
-      display: inline-flex;
-      flex-direction: column;
-      gap: 6px;
-      background: var(--pl-card-bg);
-      padding: 12px 18px;
-      border-radius: 12px;
-      border: 1px solid var(--pl-card-border);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-      width: 350px;
-      box-sizing: border-box;
-      white-space: nowrap;
-      text-align: left;
-    }
-
-    .event-card.goal-card {
-      border: 2px solid var(--arsenal-gold) !important;
-      box-shadow: 0 4px 16px rgba(209, 178, 128, 0.35);
-    }
-
-    .event-card.og-card {
-      border: 1px solid #ff4d4f !important;
-      box-shadow: 0 4px 16px rgba(255, 77, 79, 0.35);
-    }
-
-    .event-card-header {
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding-bottom: 10px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-    }
-
-    .event-card-header.no-border {
-      border-bottom: none !important;
-      padding-bottom: 0 !important;
-    }
-
+    .event-card { display: inline-flex; flex-direction: column; gap: 6px; background: var(--pl-card-bg); padding: 12px 18px; border-radius: 12px; border: 1px solid var(--pl-card-border); box-shadow: 0 4px 14px rgba(0,0,0,0.4); width: 350px; white-space: nowrap; }
+    .event-card.goal-card { border: 2px solid var(--arsenal-gold) !important; box-shadow: 0 4px 16px rgba(209,178,128,0.35); }
+    .event-card.og-card { border: 1px solid #ff4d4f !important; box-shadow: 0 4px 16px rgba(255,77,79,0.35); }
+    .event-card-header { font-size: 12px; font-weight: 700; letter-spacing: 1px; display: flex; align-items: center; gap: 4px; padding-bottom: 10px; border-bottom: 1px dashed rgba(255,255,255,0.12); }
+    .event-card-header.no-border { border-bottom: none !important; padding-bottom: 0 !important; }
     .event-card-header.goal { color: var(--arsenal-gold); }
-    .event-card-header.og { color: #ff4d4f; }
+    .event-card-header.og, .event-card-header.rc { color: #ff4d4f; }
     .event-card-header.yc { color: #fadb14; }
-    .event-card-header.rc { color: #ff4d4f; }
     .event-card-header.sub { color: #52c41a; }
+    .player-name-text { font-size: 15px; font-weight: 800; color: #ffffff; margin-top: 8px; }
+    .assist-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--arsenal-gold); font-weight: 700; padding: 2px 8px; width: fit-content; margin-top: 2px; }
+    .sub-card-container { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+    .sub-card-header, .sub-card-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; }
+    .sub-card-header { padding-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.12); font-weight: 700; }
+    .header-out { color: #ff4d4f; }
+    .header-in { color: #52c41a; }
+    .sub-name-out { font-size: 15px; font-weight: 700; color: rgba(255,255,255,0.6); }
+    .sub-name-in { font-size: 15px; font-weight: 800; color: #ffffff; }
+    .count-badge { display: inline-block; background: var(--arsenal-red); color: white; font-size: 11px; font-weight: 900; padding: 1px 6px; border-radius: 10px; border: 1px solid var(--arsenal-gold); margin-left: 4px; }
 
-    .player-name-text {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-      margin-top: 8px;
-    }
+    .match-info-bar { display: grid; grid-template-columns: 1.4fr 1fr 1.6fr; background: var(--pl-card-bg); border: 1px solid var(--pl-card-border); border-radius: 12px; padding: 16px; margin-bottom: 24px; gap: 12px; }
+    .info-item { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    .info-value { font-size: 15px; font-weight: 800; color: #ffffff; }
 
-    .assist-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 12px;
-      color: var(--arsenal-gold);
-      font-weight: 700;
-      padding: 2px 8px;
-      width: fit-content;
-      margin-top: 2px;
-    }
-
-    .sub-card-container {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      width: 100%;
-    }
-
-    .sub-card-header {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      padding-bottom: 6px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.12);
-      font-size: 12px;
-      font-weight: 700;
-      letter-spacing: 1px;
-    }
-
-    .sub-card-header .header-out { color: #ff4d4f; text-align: left; }
-    .sub-card-header .header-in { color: #52c41a; text-align: left; }
-
-    .sub-card-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      align-items: center;
-      gap: 8px;
-      margin-top: 4px;
-    }
-
-    .sub-name-out {
-      font-size: 15px;
-      font-weight: 700;
-      color: rgba(255, 255, 255, 0.6);
-      text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sub-name-in {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-      text-align: left;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .count-badge {
-      display: inline-block;
-      background: var(--arsenal-red);
-      color: white;
-      font-size: 11px;
-      font-weight: 900;
-      padding: 1px 6px;
-      border-radius: 10px;
-      border: 1px solid var(--arsenal-gold);
-      margin-left: 4px;
-    }
-
-    .match-info-bar {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      background: var(--pl-card-bg);
-      border: 1px solid var(--pl-card-border);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 24px;
-      gap: 12px;
-    }
-
-    .info-item {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .info-value {
-      font-size: 15px;
-      font-weight: 800;
-      color: #ffffff;
-    }
-
-    .stats-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding-bottom: 18px;
-      margin-bottom: 18px;
-      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
-    }
-
-    .stats-group:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
-      margin-bottom: 0;
-    }
-
-    .stat-row {
-      display: grid;
-      grid-template-columns: 50px 1fr 200px 1fr 50px;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .stat-val.left-side {
-      text-align: right;
-      font-weight: 900;
-      font-size: 15px;
-    }
-
-    .stat-val.right-side {
-      text-align: left;
-      font-weight: 900;
-      font-size: 15px;
-    }
-
-    .stat-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--pl-sub-text);
-      text-align: center;
-      white-space: nowrap;
-    }
-
-    .stat-bar-wrapper {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.08);
-      border-radius: 3px;
-      overflow: hidden;
-      display: flex;
-    }
-
+    .stats-group { display: flex; flex-direction: column; gap: 12px; }
+    .stat-row { display: grid; grid-template-columns: 50px 1fr 200px 1fr 50px; align-items: center; gap: 12px; }
+    .stat-val.left-side { text-align: right; font-weight: 900; font-size: 15px; }
+    .stat-val.right-side { text-align: left; font-weight: 900; font-size: 15px; }
+    .stat-name { font-size: 13px; font-weight: 700; color: var(--pl-sub-text); text-align: center; white-space: nowrap; }
+    .stat-bar-wrapper { width: 100%; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; display: flex; }
     .stat-bar-wrapper.left-side { justify-content: flex-end; }
     .stat-bar-wrapper.right-side { justify-content: flex-start; }
+    .bar-fill-home { height: 100%; background: var(--arsenal-red); border-radius: 3px; }
+    .bar-fill-away { height: 100%; background: #ffffff; border-radius: 3px; }
 
-    .bar-fill-home {
-      height: 100%;
-      background: var(--arsenal-red);
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
+    .bench-container { margin-top: 16px; background: var(--pl-card-bg); border: 1px solid var(--pl-card-border); border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 12px; }
+    .bench-title { font-size: 12px; font-weight: 800; color: var(--arsenal-gold); letter-spacing: 1px; }
+    .bench-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 16px; }
+    .bench-player-item { display: flex; align-items: center; gap: 8px; background: rgba(25,0,34,0.6); padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); }
+    .bench-number { font-size: 12px; font-weight: 900; color: var(--arsenal-gold); min-width: 18px; text-align: center; }
+    .bench-name { font-size: 13px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-    .bar-fill-away {
-      height: 100%;
-      background: #ffffff;
-      border-radius: 3px;
-      transition: width 0.3s ease;
-    }
-
-    .footer-text {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 12px;
-      color: var(--pl-sub-text);
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      padding-top: 14px;
-      margin-top: 28px !important;
-      margin-bottom: 0;
-    }
-
-    .footer-left b,
-    .footer-right b {
-      color: var(--arsenal-gold);
-      font-weight: 700;
-    }
-
-    .bench-container {
-      margin-top: 16px;
-      background: var(--pl-card-bg);
-      border: 1px solid var(--pl-card-border);
-      border-radius: 12px;
-      padding: 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .bench-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--arsenal-gold);
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .bench-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px 16px;
-    }
-
-    .bench-player-item {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      background: rgba(25, 0, 34, 0.6);
-      padding: 6px 10px;
-      border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
-    }
-
-    .bench-number {
-      font-size: 12px;
-      font-weight: 900;
-      color: var(--arsenal-gold);
-      min-width: 18px;
-      text-align: center;
-    }
-
-    .bench-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ffffff;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
+    .footer-text { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--pl-sub-text); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 14px; margin-top: 28px; }
+    .footer-text b { color: var(--arsenal-gold); font-weight: 700; }
 
     @media (max-width: 1280px) {
       .studio-layout { grid-template-columns: 1fr; }
@@ -767,17 +431,16 @@
 <body>
 
   <div class="studio-layout">
-    <!-- 좌측 컨트롤 패널 (경기 정보 → 스탯 → 명단 → 타임라인) -->
     <aside class="control-panel">
       <div class="panel-header">
         <h1>⚽ Arsenal Match Studio</h1>
-        <p>시트 실시간 동기화 · 수동 편집 겸용</p>
+        <p>db 시트 연동 · KST 기준 · 포메이션 좌표 입력</p>
       </div>
 
       <div class="panel-box">
         <div class="btn-row">
-          <button class="btn-sync" onclick="syncSheetData()">🔄 시트 동기화</button>
-          <button class="btn-sub" onclick="exportJsonFile()">JSON 백업</button>
+          <button class="btn-sync" onclick="syncDbOnly()">🔄 db 시트 동기화</button>
+          <button class="btn-sub" onclick="saveLocalDraft()">임시저장</button>
         </div>
         <div id="sync-status" class="status-text">대기 중...</div>
       </div>
@@ -786,7 +449,7 @@
         <div class="panel-box-title">1. 경기 기본 정보</div>
         <div class="field-grid-2">
           <label>경기 유형
-            <select id="ctrl-comp-type" onchange="applyControlsToState()">
+            <select id="ctrl-comp-type" onchange="renderAll()">
               <option value="PL">PL</option>
               <option value="UCL">UCL</option>
               <option value="FA Cup">FA Cup</option>
@@ -795,71 +458,59 @@
             </select>
           </label>
           <label>라운드 / 단계
-            <input id="ctrl-comp-round" type="text" placeholder="16R / Round of 16" oninput="applyControlsToState()">
+            <input id="ctrl-comp-round" type="text" placeholder="16R / Round of 16" oninput="renderAll()">
           </label>
         </div>
         <div class="field-grid-2">
           <label>상대팀 (PL 자동 / 타리그 입력)
-            <input id="ctrl-away-team" list="team-datalist" placeholder="Manchester United" oninput="handleTeamNameInput()">
+            <input id="ctrl-away-team" list="team-datalist" placeholder="Manchester United" oninput="handleTeamInput()">
           </label>
           <label>상대팀 약칭 (기본 OPP)
-            <input id="ctrl-opp-abbr" type="text" placeholder="OPP" maxlength="5" oninput="applyControlsToState()">
+            <input id="ctrl-opp-abbr" type="text" placeholder="OPP" maxlength="5" oninput="handleAbbrInput()">
           </label>
         </div>
         <div class="field-grid-2">
           <label>홈 / 어웨이
-            <select id="ctrl-ha" onchange="applyControlsToState()">
+            <select id="ctrl-ha" onchange="renderAll()">
               <option value="Home">Home</option>
               <option value="Away">Away</option>
             </select>
           </label>
           <label>경기장
-            <input id="ctrl-stadium" list="stadium-datalist" placeholder="Emirates Stadium" oninput="applyControlsToState()">
+            <input id="ctrl-stadium" list="stadium-datalist" placeholder="Emirates Stadium" oninput="renderAll()">
           </label>
         </div>
-        <div class="field-grid-2">
-          <label>날짜
-            <input id="ctrl-date" type="text" placeholder="2026-12-21" oninput="applyControlsToState()">
-          </label>
-          <label>시간
-            <input id="ctrl-time" type="text" placeholder="01:30 (GMT +09:00)" oninput="applyControlsToState()">
-          </label>
-        </div>
+        <label>경기 날짜 & 시각 (KST 자동 표기)
+          <input id="ctrl-kst-datetime" type="datetime-local" value="2026-12-22T01:30" oninput="renderAll()">
+        </label>
         <div class="field-grid-2">
           <label>ARS 스코어
-            <input id="ctrl-ars-score" type="number" min="0" oninput="applyControlsToState()">
+            <input id="ctrl-ars-score" type="number" min="0" value="0" oninput="renderAll()">
           </label>
           <label><span id="label-opp-score">OPP</span> 스코어
-            <input id="ctrl-opp-score" type="number" min="0" oninput="applyControlsToState()">
+            <input id="ctrl-opp-score" type="number" min="0" value="0" oninput="renderAll()">
           </label>
         </div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">
-          <span>2. 경기 스탯 (좌 ARS / 우 <span id="label-opp-stats">OPP</span>)</span>
-        </div>
+        <div class="panel-box-title">2. 경기 스탯 (좌 ARS / 우 <span id="label-opp-stats">OPP</span>)</div>
         <div id="ctrl-stats-list"></div>
       </div>
 
       <div class="panel-box">
-        <div class="panel-box-title">3. 선수 명단 & 포메이션</div>
-        <div class="field-grid-2">
-          <label>포메이션
-            <input id="ctrl-formation" type="text" placeholder="4-3-3" oninput="applyControlsToState()">
-          </label>
-          <label>슬롯 선택 (선발/후보)
-            <select id="ctrl-slot-select" onchange="loadSelectedSlotToInputs()"></select>
-          </label>
+        <div class="panel-box-title">
+          <span>3. 포메이션 & 포지션별 선수</span>
+          <select id="ctrl-formation" style="width: 110px;" onchange="applyFormationPreset()">
+            <option value="4-3-3">4-3-3</option>
+            <option value="4-2-3-1">4-2-3-1</option>
+            <option value="3-4-3">3-4-3</option>
+          </select>
         </div>
-        <div class="field-grid-2">
-          <label>등번호
-            <input id="ctrl-slot-num" type="text" oninput="saveSlotFromInputs()">
-          </label>
-          <label>선수 이름 (db 자동완성)
-            <input id="ctrl-slot-name" list="player-datalist" oninput="saveSlotFromInputs()">
-          </label>
-        </div>
+        <div id="ctrl-lineup-list"></div>
+        <label>후보 명단 (쉼표로 구분: 등번호 이름, ...)
+          <input id="ctrl-bench-input" type="text" placeholder="13 Kepa Arrizabalaga, 12 Jurrien Timber" oninput="renderPitch()">
+        </label>
       </div>
 
       <div class="panel-box">
@@ -885,7 +536,7 @@
               <option id="evt-team-opp-opt" value="OPP">OPP</option>
             </select>
           </label>
-          <label>선수 1 / OUT (비우면 상대팀)
+          <label>선수 1 / OUT (공란 시 상대팀)
             <input id="evt-p1" list="player-datalist" placeholder="선수 선택 또는 공란">
           </label>
         </div>
@@ -901,7 +552,6 @@
       <datalist id="stadium-datalist"></datalist>
     </aside>
 
-    <!-- 우측 카드뉴스 3장 -->
     <main class="preview-container">
       <div class="card-wrapper">
         <button class="btn-save-card" onclick="saveCardAsImage('capture-area-stats', 'Arsenal_Stats_Card.png')">📸 카드 저장 (PNG)</button>
@@ -915,8 +565,8 @@
           </div>
           <div id="stats-card-target"></div>
           <div class="footer-text">
-            <span class="footer-left">Source: <b>Arsenal.com</b></span>
-            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+            <span>Source: <b>Arsenal.com</b></span>
+            <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
       </div>
@@ -927,8 +577,8 @@
           <div class="section-title">Starting XI</div>
           <div class="pitch" id="pitch-target"></div>
           <div class="footer-text">
-            <span class="footer-left">Source: <b>Arsenal.com</b></span>
-            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+            <span>Source: <b>Arsenal.com</b></span>
+            <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
       </div>
@@ -941,8 +591,8 @@
             <div class="v-timeline-line"></div>
           </div>
           <div class="footer-text">
-            <span class="footer-left">Source: <b>Arsenal.com</b></span>
-            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+            <span>Source: <b>Arsenal.com</b></span>
+            <span>Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
       </div>
@@ -951,98 +601,131 @@
 
   <script>
     const SPREADSHEET_ID = "1REyXSsN96gJ8u7IQxhNEvzUBQubyaNjA_XxCk0lABQs";
-    let currentData = [];
-    let teamAbbrMap = {};    // { 'Manchester United': 'MUN', ... }
-    let teamStadiumMap = {}; // { 'Manchester United': 'Old Trafford', ... }
+    const DRAFT_KEY = "arsenal_studio_draft_v2";
+
+    const FORMATION_PRESETS = {
+      "4-3-3": [
+        { pos: "GK", x: 10, y: 50 },
+        { pos: "LB", x: 28, y: 18 },
+        { pos: "LCB", x: 25, y: 38 },
+        { pos: "RCB", x: 25, y: 62 },
+        { pos: "RB", x: 28, y: 82 },
+        { pos: "LCM", x: 48, y: 28 },
+        { pos: "CDM", x: 43, y: 50 },
+        { pos: "RCM", x: 48, y: 72 },
+        { pos: "LW", x: 76, y: 20 },
+        { pos: "ST", x: 85, y: 50 },
+        { pos: "RW", x: 76, y: 80 }
+      ],
+      "4-2-3-1": [
+        { pos: "GK", x: 10, y: 50 },
+        { pos: "LB", x: 28, y: 18 },
+        { pos: "LCB", x: 25, y: 38 },
+        { pos: "RCB", x: 25, y: 62 },
+        { pos: "RB", x: 28, y: 82 },
+        { pos: "LDM", x: 44, y: 36 },
+        { pos: "RDM", x: 44, y: 64 },
+        { pos: "LAM", x: 66, y: 22 },
+        { pos: "CAM", x: 66, y: 50 },
+        { pos: "RAM", x: 66, y: 78 },
+        { pos: "ST", x: 86, y: 50 }
+      ],
+      "3-4-3": [
+        { pos: "GK", x: 10, y: 50 },
+        { pos: "LCB", x: 26, y: 24 },
+        { pos: "CB", x: 24, y: 50 },
+        { pos: "RCB", x: 26, y: 76 },
+        { pos: "LWB", x: 50, y: 14 },
+        { pos: "LCM", x: 46, y: 38 },
+        { pos: "RCM", x: 46, y: 62 },
+        { pos: "RWB", x: 50, y: 86 },
+        { pos: "LW", x: 76, y: 22 },
+        { pos: "ST", x: 85, y: 50 },
+        { pos: "RW", x: 76, y: 78 }
+      ]
+    };
+
+    const STAT_NAMES = [
+      "Total Shots",
+      "Shots on Target",
+      "Big Chances",
+      "Corners",
+      "Pass Completion",
+      "Fouls",
+      "Offsides",
+      "Yellow Cards",
+      "Red Cards"
+    ];
+
+    let teamAbbrMap = {};
+    let teamStadiumMap = {};
+    let playerNumMap = {};
+    let statsState = STAT_NAMES.map(name => ({ name, ars: "0", opp: "0" }));
+    let lineupState = FORMATION_PRESETS["4-3-3"].map(p => ({ ...p, num: "", name: "" }));
+    let timelineEvents = [];
 
     function saveCardAsImage(elementId, fileName) {
-      const targetElement = document.getElementById(elementId);
-      if (!targetElement) return;
-
-      html2canvas(targetElement, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: '#190022'
-      }).then(canvas => {
-        const link = document.createElement('a');
-        link.download = fileName;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      }).catch(err => {
-        alert('이미지 저장 중 오류가 발생했습니다.');
-        console.error(err);
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      html2canvas(el, { scale: 2, useCORS: true, backgroundColor: "#190022" }).then(canvas => {
+        const a = document.createElement("a");
+        a.download = fileName;
+        a.href = canvas.toDataURL("image/png");
+        a.click();
       });
     }
 
     function parseCSVRows(text) {
       const rows = [];
-      let row = [], cur = '', inQuotes = false;
+      let row = [], cur = "", inQuotes = false;
       for (let i = 0; i < text.length; i++) {
         const ch = text[i], next = text[i + 1];
         if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
         else if (ch === '"') { inQuotes = !inQuotes; }
-        else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; }
-        else if (ch === '\n' && !inQuotes) { row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
-        else if (ch !== '\r') { cur += ch; }
+        else if (ch === "," && !inQuotes) { row.push(cur.trim()); cur = ""; }
+        else if (ch === "\n" && !inQuotes) { row.push(cur.trim()); rows.push(row); row = []; cur = ""; }
+        else if (ch !== "\r") { cur += ch; }
       }
       if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
       return rows;
     }
 
-    async function fetchSheetCSV(sheetName) {
-      const cacheBuster = new Date().getTime();
-      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${cacheBuster}`;
-      const res = await fetch(url);
-      if (!res.ok) throw new Error(`${sheetName} fetch error`);
-      const text = await res.text();
-      return parseCSVRows(text);
-    }
-
-    function ensureRow(idx) {
-      while (currentData.length <= idx) currentData.push(Array(15).fill(''));
-      while (currentData[idx].length < 15) currentData[idx].push('');
-      return currentData[idx];
-    }
-
-    async function syncSheetData() {
-      const statusEl = document.getElementById('sync-status');
-      statusEl.innerText = '시트 데이터 불러오는 중...';
+    async function syncDbOnly() {
+      const statusEl = document.getElementById("sync-status");
+      statusEl.innerText = "db 시트 불러오는 중...";
       try {
-        const [matchesRows, dbRows] = await Promise.all([
-          fetchSheetCSV('matches'),
-          fetchSheetCSV('db').catch(() => [])
-        ]);
-
-        currentData = matchesRows;
-        populateDbMaps(dbRows);
-        syncControlsFromData();
-        renderAll();
-
-        const now = new Date().toLocaleTimeString('ko-KR');
-        statusEl.innerText = `✅ 동기화 완료 (${now})`;
+        const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=db&t=${Date.now()}`;
+        const res = await fetch(url);
+        if (!res.ok) throw new Error("db fetch failed");
+        const rows = parseCSVRows(await res.text());
+        populateFromDb(rows);
+        statusEl.innerText = `✅ db 동기화 완료 (${new Date().toLocaleTimeString("ko-KR")})`;
       } catch (err) {
-        statusEl.innerText = '❌ 시트 불러오기 실패 (공유 권한 확인)';
+        statusEl.innerText = "❌ db 불러오기 실패 (공유 권한 확인)";
         console.error(err);
       }
     }
 
-    function populateDbMaps(dbRows) {
+    function populateFromDb(rows) {
       const players = new Set();
       const teams = new Set();
       const stadiums = new Set();
       teamAbbrMap = {};
       teamStadiumMap = {};
+      playerNumMap = {};
 
-      for (let i = 1; i < dbRows.length; i++) {
-        const r = dbRows[i];
+      for (let i = 1; i < rows.length; i++) {
+        const r = rows[i];
         if (!r) continue;
-        // A:D 선수 정보 (C열 = 영문 이름)
-        if (r[2]) players.add(r[2].trim());
-        // K:M 팀/약칭/경기장 (10: 경기 팀, 11: 팀 약칭, 12: 팀 경기장)
-        if (r[10] && r[10].trim() !== 'etc.') {
+        if (r[2]) {
+          const pName = r[2].trim();
+          players.add(pName);
+          if (r[0]) playerNumMap[pName.toLowerCase()] = r[0].trim();
+        }
+        if (r[10] && r[10].trim() !== "etc.") {
           const tName = r[10].trim();
-          const tAbbr = (r[11] || '').trim();
-          const tStad = (r[12] || '').trim();
+          const tAbbr = (r[11] || "").trim();
+          const tStad = (r[12] || "").trim();
           teams.add(tName);
           if (tAbbr) teamAbbrMap[tName.toLowerCase()] = tAbbr;
           if (tStad) {
@@ -1052,233 +735,177 @@
         }
       }
 
-      document.getElementById('player-datalist').innerHTML = Array.from(players).map(v => `<option value="${v}">`).join('');
-      document.getElementById('team-datalist').innerHTML = Array.from(teams).map(v => `<option value="${v}">`).join('');
-      document.getElementById('stadium-datalist').innerHTML = Array.from(stadiums).map(v => `<option value="${v}">`).join('');
+      document.getElementById("player-datalist").innerHTML = Array.from(players).map(v => `<option value="${v}">`).join("");
+      document.getElementById("team-datalist").innerHTML = Array.from(teams).map(v => `<option value="${v}">`).join("");
+      document.getElementById("stadium-datalist").innerHTML = Array.from(stadiums).map(v => `<option value="${v}">`).join("");
     }
 
     function getOppAbbr() {
-      const manual = document.getElementById('ctrl-opp-abbr').value.trim().toUpperCase();
+      const manual = document.getElementById("ctrl-opp-abbr").value.trim().toUpperCase();
       if (manual) return manual;
-      const tName = document.getElementById('ctrl-away-team').value.trim().toLowerCase();
-      return teamAbbrMap[tName] || 'OPP';
+      const tName = document.getElementById("ctrl-away-team").value.trim().toLowerCase();
+      return teamAbbrMap[tName] || "OPP";
     }
 
-    function handleTeamNameInput() {
-      const tName = document.getElementById('ctrl-away-team').value.trim().toLowerCase();
-      const mappedAbbr = teamAbbrMap[tName];
-      const abbrInput = document.getElementById('ctrl-opp-abbr');
-      if (mappedAbbr) {
-        abbrInput.value = mappedAbbr;
-      } else if (!abbrInput.value.trim()) {
-        abbrInput.value = 'OPP';
+    function handleTeamInput() {
+      const tName = document.getElementById("ctrl-away-team").value.trim().toLowerCase();
+      const abbrEl = document.getElementById("ctrl-opp-abbr");
+      if (teamAbbrMap[tName]) {
+        abbrEl.value = teamAbbrMap[tName];
+      } else if (!abbrEl.value.trim()) {
+        abbrEl.value = "OPP";
       }
-      applyControlsToState();
+      if (teamStadiumMap[tName] && !document.getElementById("ctrl-stadium").value.trim()) {
+        document.getElementById("ctrl-stadium").value = teamStadiumMap[tName];
+      }
+      handleAbbrInput();
     }
 
-    function syncControlsFromData() {
-      for (let i = 0; i <= 35; i++) ensureRow(i);
-
-      document.getElementById('ctrl-date').value = currentData[1][1] || '';
-      document.getElementById('ctrl-time').value = currentData[2][1] || '';
-      document.getElementById('ctrl-ars-score').value = currentData[2][5] || '0';
-      document.getElementById('ctrl-opp-score').value = currentData[2][6] || '0';
-
-      const oppName = (currentData[5][2] || '').trim();
-      document.getElementById('ctrl-away-team').value = oppName;
-
-      const haVal = (currentData[6][1] || 'Home').trim().toLowerCase() === 'away' ? 'Away' : 'Home';
-      document.getElementById('ctrl-ha').value = haVal;
-      document.getElementById('ctrl-stadium').value = currentData[6][2] || '';
-      document.getElementById('ctrl-comp-type').value = currentData[7][1] || 'PL';
-      document.getElementById('ctrl-comp-round').value = currentData[7][2] || '';
-      document.getElementById('ctrl-formation').value = currentData[1][9] || '';
-
-      // 스탯 헤더 G3 또는 db 약칭, 없으면 OPP
-      const sheetOppAbbr = (currentData[2][6] && isNaN(currentData[2][6]) ? currentData[2][6] : '') || (currentData[11]?.[2] || '');
-      const initialAbbr = teamAbbrMap[oppName.toLowerCase()] || sheetOppAbbr || 'OPP';
-      document.getElementById('ctrl-opp-abbr').value = initialAbbr;
-      updateOppLabels(initialAbbr);
-
-      renderStatsControls();
-      renderSlotSelect();
-      renderEventListControl();
-    }
-
-    function updateOppLabels(abbr) {
-      document.getElementById('label-opp-score').innerText = abbr;
-      document.getElementById('label-opp-stats').innerText = abbr;
-      const opt = document.getElementById('evt-team-opp-opt');
+    function handleAbbrInput() {
+      const abbr = getOppAbbr();
+      document.getElementById("label-opp-score").innerText = abbr;
+      document.getElementById("label-opp-stats").innerText = abbr;
+      const opt = document.getElementById("evt-team-opp-opt");
       opt.value = abbr;
       opt.innerText = abbr;
-    }
-
-    function renderStatsControls() {
-      const box = document.getElementById('ctrl-stats-list');
-      let html = '';
-      for (let r = 3; r <= 12; r++) {
-        const row = ensureRow(r);
-        if (!row[4]) continue;
-        html += `
-          <div class="stat-input-row">
-            <input type="text" value="${row[5] || ''}" oninput="updateStatCell(${r}, 5, this.value)">
-            <span class="stat-input-label" title="${row[4]}">${row[4]}</span>
-            <input type="text" value="${row[6] || ''}" oninput="updateStatCell(${r}, 6, this.value)">
-          </div>
-        `;
-      }
-      box.innerHTML = html;
-    }
-
-    function updateStatCell(r, c, val) {
-      ensureRow(r)[c] = val;
-      renderMatchStatsCard(currentData);
-    }
-
-    function renderSlotSelect() {
-      const sel = document.getElementById('ctrl-slot-select');
-      let html = '';
-      for (let r = 3; r <= 13; r++) {
-        const row = ensureRow(r);
-        html += `<option value="${r}">선발 ${row[8] || `#${r - 2}`} - ${row[10] || '빈칸'}</option>`;
-      }
-      for (let r = 14; r <= 27; r++) {
-        const row = ensureRow(r);
-        if (!row[8]) continue;
-        html += `<option value="${r}">${row[8]} - ${row[10] || '빈칸'}</option>`;
-      }
-      sel.innerHTML = html;
-      loadSelectedSlotToInputs();
-    }
-
-    function loadSelectedSlotToInputs() {
-      const r = parseInt(document.getElementById('ctrl-slot-select').value, 10);
-      if (isNaN(r)) return;
-      const row = ensureRow(r);
-      document.getElementById('ctrl-slot-num').value = row[9] || '';
-      document.getElementById('ctrl-slot-name').value = row[10] || '';
-    }
-
-    function saveSlotFromInputs() {
-      const r = parseInt(document.getElementById('ctrl-slot-select').value, 10);
-      if (isNaN(r)) return;
-      const row = ensureRow(r);
-      row[9] = document.getElementById('ctrl-slot-num').value;
-      row[10] = document.getElementById('ctrl-slot-name').value;
-      renderPitch(currentData);
-    }
-
-    function applyControlsToState() {
-      ensureRow(1)[1] = document.getElementById('ctrl-date').value;
-      ensureRow(2)[1] = document.getElementById('ctrl-time').value;
-      ensureRow(2)[4] = 'Score';
-      ensureRow(2)[5] = document.getElementById('ctrl-ars-score').value || '0';
-      ensureRow(2)[6] = document.getElementById('ctrl-opp-score').value || '0';
-      ensureRow(5)[2] = document.getElementById('ctrl-away-team').value;
-      ensureRow(6)[1] = document.getElementById('ctrl-ha').value;
-      ensureRow(6)[2] = document.getElementById('ctrl-stadium').value;
-      ensureRow(7)[1] = document.getElementById('ctrl-comp-type').value;
-      ensureRow(7)[2] = document.getElementById('ctrl-comp-round').value;
-      ensureRow(1)[9] = document.getElementById('ctrl-formation').value;
-
-      const abbr = getOppAbbr();
-      updateOppLabels(abbr);
       renderAll();
     }
 
-    function addTimelineEvent() {
-      const timeVal = document.getElementById('evt-time').value.trim();
-      const typeVal = document.getElementById('evt-type').value;
-      const teamVal = document.getElementById('evt-team').value || getOppAbbr();
-      const p1Val = document.getElementById('evt-p1').value.trim();
-      const p2Val = document.getElementById('evt-p2').value.trim();
-      if (!timeVal) return;
-
-      let targetRow = -1;
-      for (let r = 35; r < currentData.length; r++) {
-        if (!currentData[r][0] && !currentData[r][1]) { targetRow = r; break; }
-      }
-      if (targetRow === -1) {
-        targetRow = currentData.length;
-        currentData.push(Array(15).fill(''));
-      }
-      const row = ensureRow(targetRow);
-      row[0] = timeVal;
-      row[1] = typeVal;
-      row[2] = teamVal;
-      row[4] = p1Val;
-      row[6] = p2Val;
-
-      document.getElementById('evt-time').value = '';
-      document.getElementById('evt-p1').value = '';
-      document.getElementById('evt-p2').value = '';
-      renderEventListControl();
-      renderTimeline(currentData);
+    function renderStatsInputs() {
+      document.getElementById("ctrl-stats-list").innerHTML = statsState.map((s, idx) => `
+        <div class="stat-input-row">
+          <input type="text" value="${s.ars}" oninput="statsState[${idx}].ars = this.value; renderStatsCard();">
+          <span class="stat-input-label">${s.name}</span>
+          <input type="text" value="${s.opp}" oninput="statsState[${idx}].opp = this.value; renderStatsCard();">
+        </div>
+      `).join("");
     }
 
-    function removeTimelineEvent(r) {
-      currentData[r] = Array(15).fill('');
+    function applyFormationPreset() {
+      const fmt = document.getElementById("ctrl-formation").value;
+      const preset = FORMATION_PRESETS[fmt] || FORMATION_PRESETS["4-3-3"];
+      lineupState = preset.map((p, idx) => ({
+        pos: p.pos,
+        x: p.x,
+        y: p.y,
+        num: lineupState[idx]?.num || "",
+        name: lineupState[idx]?.name || ""
+      }));
+      renderLineupInputs();
+      renderPitch();
+    }
+
+    function renderLineupInputs() {
+      document.getElementById("ctrl-lineup-list").innerHTML = lineupState.map((slot, idx) => `
+        <div class="lineup-row">
+          <span class="lineup-pos">${slot.pos}</span>
+          <input type="text" placeholder="번호" value="${slot.num}" oninput="lineupState[${idx}].num = this.value; renderPitch();">
+          <input type="text" list="player-datalist" placeholder="선수 이름" value="${slot.name}" oninput="onLineupNameInput(${idx}, this.value)">
+          <input type="number" min="0" max="100" title="X 좌표" value="${slot.x}" oninput="lineupState[${idx}].x = parseFloat(this.value) || 0; renderPitch();">
+          <input type="number" min="0" max="100" title="Y 좌표" value="${slot.y}" oninput="lineupState[${idx}].y = parseFloat(this.value) || 0; renderPitch();">
+        </div>
+      `).join("");
+    }
+
+    function onLineupNameInput(idx, val) {
+      lineupState[idx].name = val;
+      const autoNum = playerNumMap[val.trim().toLowerCase()];
+      if (autoNum && !lineupState[idx].num) {
+        lineupState[idx].num = autoNum;
+        renderLineupInputs();
+      }
+      renderPitch();
+    }
+
+    function addTimelineEvent() {
+      const rawTime = document.getElementById("evt-time").value.trim();
+      const type = document.getElementById("evt-type").value;
+      const team = document.getElementById("evt-team").value || getOppAbbr();
+      const p1 = document.getElementById("evt-p1").value.trim() || (team !== "ARS" ? team : "");
+      const p2 = document.getElementById("evt-p2").value.trim();
+      if (!rawTime) return;
+
+      timelineEvents.push({ rawTime, type, team, p1, p2 });
+      document.getElementById("evt-time").value = "";
+      document.getElementById("evt-p1").value = "";
+      document.getElementById("evt-p2").value = "";
       renderEventListControl();
-      renderTimeline(currentData);
+      renderTimeline();
+    }
+
+    function removeTimelineEvent(idx) {
+      timelineEvents.splice(idx, 1);
+      renderEventListControl();
+      renderTimeline();
     }
 
     function renderEventListControl() {
-      const box = document.getElementById('ctrl-event-list');
-      const items = [];
-      for (let r = 35; r < currentData.length; r++) {
-        const row = currentData[r];
-        if (!row || !row[0] || !row[1]) continue;
-        const label = row[4] || row[2] || 'OPP';
-        items.push(`<div class="event-chip"><span><b>${row[0]}'</b> [${row[2]}] ${row[1]} · ${label}</span><button onclick="removeTimelineEvent(${r})">삭제</button></div>`);
-      }
-      box.innerHTML = items.join('') || '<span class="status-text">등록된 이벤트가 없습니다.</span>';
+      const box = document.getElementById("ctrl-event-list");
+      box.innerHTML = timelineEvents.length
+        ? timelineEvents.map((e, idx) => `<div class="event-chip"><span><b>${e.rawTime}'</b> [${e.team}] ${e.type} · ${e.p1 || e.team}</span><button onclick="removeTimelineEvent(${idx})">삭제</button></div>`).join("")
+        : `<span class="status-text">등록된 이벤트가 없습니다.</span>`;
     }
 
-    function exportJsonFile() {
-      const payload = { updatedAt: new Date().toISOString(), matches: currentData };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'matches.json';
-      a.click();
+    function formatKstDateTime(isoLocal) {
+      if (!isoLocal) return { date: "-", time: "-" };
+      const [date, time] = isoLocal.split("T");
+      return { date: date || "-", time: `${time || ""} KST`.trim() };
     }
 
-    function renderAll() {
-      renderHeader(currentData);
-      renderPitch(currentData);
-      renderTimeline(currentData);
-      renderMatchStatsCard(currentData);
+    function renderHeader() {
+      const isAway = document.getElementById("ctrl-ha").value.toLowerCase() === "away";
+      const oppName = document.getElementById("ctrl-away-team").value.trim() || getOppAbbr();
+      const arsScore = document.getElementById("ctrl-ars-score").value || "0";
+      const oppScore = document.getElementById("ctrl-opp-score").value || "0";
+
+      document.getElementById("home-team-stats").innerText = isAway ? oppName : "Arsenal";
+      document.getElementById("away-team-stats").innerText = isAway ? "Arsenal" : oppName;
+      document.getElementById("score-stats").innerText = isAway ? `${oppScore} - ${arsScore}` : `${arsScore} - ${oppScore}`;
     }
 
-    /* ===== 원본 카드 렌더러 100% 유지 ===== */
-    function renderHeader(data) {
-      let awayTeam = 'Opponent';
-      let arsScore = '0';
-      let awayScore = '0';
+    function renderStatsCard() {
+      const isAway = document.getElementById("ctrl-ha").value.toLowerCase() === "away";
+      const compType = document.getElementById("ctrl-comp-type").value;
+      const compRound = document.getElementById("ctrl-comp-round").value.trim();
+      const stadium = document.getElementById("ctrl-stadium").value.trim() || "Emirates Stadium";
+      const { date, time } = formatKstDateTime(document.getElementById("ctrl-kst-datetime").value);
 
-      const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
-      const isAway = haType.toLowerCase() === 'away';
+      const infoBarHtml = `
+        <div class="match-info-bar">
+          <div class="info-item"><span class="info-value">${date} · ${time}</span></div>
+          <div class="info-item"><span class="info-value">${compType}${compRound ? ` (${compRound})` : ""}</span></div>
+          <div class="info-item"><span class="info-value">${stadium}</span></div>
+        </div>
+      `;
 
-      if (data[5] && data[5][2]) {
-        awayTeam = data[5][2].trim();
-      }
+      const statsHtml = `<div class="stats-group">${statsState.map(s => {
+        const hVal = parseFloat(String(s.ars).replace("%", "")) || 0;
+        const aVal = parseFloat(String(s.opp).replace("%", "")) || 0;
+        const total = hVal + aVal;
+        const hW = total > 0 ? (hVal / total) * 100 : 50;
+        const aW = total > 0 ? (aVal / total) * 100 : 50;
 
-      if (data[2] && data[2][4] === 'Score') {
-        arsScore = data[2][5] || '0';
-        awayScore = data[2][6] || '0';
-      }
+        const leftVal = isAway ? s.opp : s.ars;
+        const rightVal = isAway ? s.ars : s.opp;
+        const leftW = isAway ? aW : hW;
+        const rightW = isAway ? hW : aW;
 
-      const leftTeam = isAway ? awayTeam : "Arsenal";
-      const rightTeam = isAway ? "Arsenal" : awayTeam;
-      const scoreText = isAway ? `${awayScore} - ${arsScore}` : `${arsScore} - ${awayScore}`;
+        return `
+          <div class="stat-row">
+            <div class="stat-val left-side" style="color:${isAway ? "#ffffff" : "var(--arsenal-red)"};">${leftVal}</div>
+            <div class="stat-bar-wrapper left-side"><div class="${isAway ? "bar-fill-away" : "bar-fill-home"}" style="width:${leftW}%;"></div></div>
+            <div class="stat-name">${s.name}</div>
+            <div class="stat-bar-wrapper right-side"><div class="${isAway ? "bar-fill-home" : "bar-fill-away"}" style="width:${rightW}%;"></div></div>
+            <div class="stat-val right-side" style="color:${isAway ? "var(--arsenal-red)" : "#ffffff"};">${rightVal}</div>
+          </div>
+        `;
+      }).join("")}</div>`;
 
-      document.getElementById('home-team-stats').innerText = leftTeam;
-      document.getElementById('away-team-stats').innerText = rightTeam;
-      document.getElementById('score-stats').innerText = scoreText;
+      document.getElementById("stats-card-target").innerHTML = `${infoBarHtml}<div class="section-title">PERFORMANCE STATUS</div>${statsHtml}`;
     }
 
-    function renderPitch(data) {
-      const pitchTarget = document.getElementById('pitch-target');
+    function renderPitch() {
+      const pitchTarget = document.getElementById("pitch-target");
       pitchTarget.innerHTML = `
         <div class="pitch-line-center"></div>
         <div class="pitch-circle"></div>
@@ -1286,386 +913,180 @@
         <div class="pitch-area-right"></div>
       `;
 
-      const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
-      const isAway = haType.toLowerCase() === 'away';
+      const isAway = document.getElementById("ctrl-ha").value.toLowerCase() === "away";
+      const fmt = document.getElementById("ctrl-formation").value;
+      document.querySelector("#capture-area-pitch .section-title").innerText = `Starting XI & Formation (${fmt})`;
 
-      const formationName = (data[1] && data[1][9]) ? data[1][9].trim() : '';
-      const pitchSectionTitle = document.querySelector('#capture-area-pitch .section-title');
-      if (pitchSectionTitle) {
-        const fmtText = formationName ? ` (${formationName})` : '';
-        pitchSectionTitle.innerText = `Starting XI & Formation${fmtText}`;
-      }
+      lineupState.forEach(slot => {
+        const finalX = isAway ? (100 - slot.x) : slot.x;
+        const badge = document.createElement("div");
+        badge.className = "player-badge";
+        badge.style.left = `${finalX}%`;
+        badge.style.top = `${slot.y}%`;
+        badge.innerHTML = `
+          <div class="jersey">${slot.num || ""}</div>
+          <div class="player-name">${slot.name || slot.pos}</div>
+        `;
+        pitchTarget.appendChild(badge);
+      });
 
-      for (let r = 3; r <= 13; r++) {
-        if (!data[r]) continue;
+      const benchRaw = document.getElementById("ctrl-bench-input").value.trim();
+      const benchItems = benchRaw
+        ? benchRaw.split(",").map(s => s.trim()).filter(Boolean).map(entry => {
+            const parts = entry.split(/\s+/);
+            const num = /^\d+$/.test(parts[0]) ? parts.shift() : "";
+            return { num, name: parts.join(" ") || entry };
+          })
+        : [];
 
-        const num = data[r][9] || '';
-        const name = data[r][10] || '';
-        let xVal = parseFloat(data[r][12]);
-        let yVal = parseFloat(data[r][13]);
-
-        if (!isNaN(xVal) && !isNaN(yVal)) {
-          const finalX = isAway ? (100 - xVal) : xVal;
-
-          const badge = document.createElement('div');
-          badge.className = 'player-badge';
-          badge.style.left = `${finalX}%`;
-          badge.style.top = `${yVal}%`;
-          badge.innerHTML = `
-            <div class="jersey">${num}</div>
-            <div class="player-name">${name}</div>
-          `;
-          pitchTarget.appendChild(badge);
-        }
-      }
-
-      const subPlayers = [];
-      for (let r = 14; r <= 27; r++) {
-        const row = data[r];
-        if (!row || !row[8]) continue;
-
-        const num = row[9] || '';
-        const name = row[10] || '';
-
-        if (name && name !== '-' && name.trim() !== '') {
-          subPlayers.push({ num, name });
-        }
-      }
-
-      const pitchCardContainer = document.getElementById('capture-area-pitch');
-      const oldBench = pitchCardContainer.querySelector('.bench-container');
-      if (oldBench) oldBench.remove();
-
-      if (subPlayers.length > 0) {
-        let benchItemsHtml = '';
-        subPlayers.forEach(p => {
-          benchItemsHtml += `
-            <div class="bench-player-item">
-              <span class="bench-number">${p.num}</span>
-              <span class="bench-name">${p.name}</span>
-            </div>
-          `;
-        });
-
-        const benchDiv = document.createElement('div');
-        benchDiv.className = 'bench-container';
+      const pitchCard = document.getElementById("capture-area-pitch");
+      pitchCard.querySelector(".bench-container")?.remove();
+      if (benchItems.length) {
+        const benchDiv = document.createElement("div");
+        benchDiv.className = "bench-container";
         benchDiv.innerHTML = `
           <div class="bench-title">🪑 SUBSTITUTES</div>
-          <div class="bench-grid">${benchItemsHtml}</div>
+          <div class="bench-grid">${benchItems.map(p => `<div class="bench-player-item"><span class="bench-number">${p.num}</span><span class="bench-name">${p.name}</span></div>`).join("")}</div>
         `;
-
-        const footer = pitchCardContainer.querySelector('.footer-text');
-        pitchCardContainer.insertBefore(benchDiv, footer);
+        pitchCard.insertBefore(benchDiv, pitchCard.querySelector(".footer-text"));
       }
     }
 
-    function renderTimeline(data) {
-      const tlContainer = document.getElementById('timeline-target');
+    function renderTimeline() {
+      const tlContainer = document.getElementById("timeline-target");
       tlContainer.innerHTML = '<div class="v-timeline-line"></div>';
 
-      const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
-      const isAway = haType.toLowerCase() === 'away';
-
-      const rawEvents = [];
+      const isAway = document.getElementById("ctrl-ha").value.toLowerCase() === "away";
       const goalCounts = {};
 
-      function parseTimeCell(rawStr) {
-        if (!rawStr) return null;
-        const clean = rawStr.toString().trim();
-        const parts = clean.split(/\s+/);
-        if (parts.length === 1 && !isNaN(parts[0]) && parts[0] !== '') {
-          return { base: parseInt(parts[0], 10), extra: 0, display: `${parts[0]}'` };
-        } else if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
-          return { base: parseInt(parts[0], 10), extra: parseInt(parts[1], 10), display: `${parts[0]}+${parts[1]}'` };
-        }
-        return null;
-      }
+      const parsed = timelineEvents.map((e, idx) => {
+        const parts = e.rawTime.split(/\s+/);
+        const base = parseInt(parts[0], 10) || 0;
+        const extra = parseInt(parts[1], 10) || 0;
+        const display = extra ? `${base}+${extra}'` : `${base}'`;
+        if (e.type === "GOAL" && e.p1) goalCounts[e.p1] = (goalCounts[e.p1] || 0) + 1;
+        return { ...e, idx, base, extra, display };
+      }).sort((a, b) => (a.base - b.base) || (a.extra - b.extra) || (a.idx - b.idx));
 
-      for (let r = 35; r < data.length; r++) {
-        const row = data[r];
-        if (!row || !row[0] || !row[1]) continue;
-
-        const parsedTime = parseTimeCell(row[0]);
-        const type = row[1].trim();
-        const team = row[2] ? row[2].trim() : 'ARS';
-        const p1 = row[4] || '';
-        const p2 = row[6] || '';
-
-        if (parsedTime && ['GOAL', 'OG', 'YC', 'RC', 'SUB'].includes(type)) {
-          if (type === 'GOAL' && p1) {
-            goalCounts[p1] = (goalCounts[p1] || 0) + 1;
-          }
-          rawEvents.push({
-            rowIndex: r,
-            base: parsedTime.base,
-            extra: parsedTime.extra,
-            display: parsedTime.display,
-            type,
-            team,
-            p1,
-            p2
-          });
-        }
-      }
-
-      rawEvents.sort((a, b) => {
-        if (a.base !== b.base) return a.base - b.base;
-        if (a.extra !== b.extra) return a.extra - b.extra;
-        return a.rowIndex - b.rowIndex;
+      const grouped = [];
+      parsed.forEach(evt => {
+        const last = grouped[grouped.length - 1];
+        if (last && last.display === evt.display) last.events.push(evt);
+        else grouped.push({ base: evt.base, extra: evt.extra, display: evt.display, events: [evt] });
       });
 
-      const subMergedEvents = [];
-      rawEvents.forEach(evt => {
-        if (evt.type === 'SUB') {
-          const existing = subMergedEvents.find(g => g.type === 'SUB' && g.display === evt.display && g.team === evt.team);
-          if (existing) {
-            existing.subs.push({ out: evt.p1, in: evt.p2 });
-          } else {
-            subMergedEvents.push({
-              rowIndex: evt.rowIndex,
-              base: evt.base,
-              extra: evt.extra,
-              display: evt.display,
-              type: 'SUB',
-              team: evt.team,
-              subs: [{ out: evt.p1, in: evt.p2 }]
-            });
-          }
-        } else {
-          subMergedEvents.push(evt);
-        }
+      const stream = [{ isBoundary: true, text: "KICK OFF" }];
+      let htAdded = false;
+      grouped.forEach(g => {
+        if (!htAdded && g.base > 45) { stream.push({ isBoundary: true, text: "HALF TIME" }); htAdded = true; }
+        stream.push(g);
       });
+      if (!htAdded) stream.push({ isBoundary: true, text: "HALF TIME" });
+      stream.push({ isBoundary: true, text: "FULL TIME" });
 
-      const timeGroupedEvents = [];
-      subMergedEvents.forEach(evt => {
-        const lastGroup = timeGroupedEvents[timeGroupedEvents.length - 1];
-        if (lastGroup && lastGroup.display === evt.display) {
-          lastGroup.events.push(evt);
-        } else {
-          timeGroupedEvents.push({
-            base: evt.base,
-            extra: evt.extra,
-            display: evt.display,
-            events: [evt]
-          });
-        }
-      });
-
-      const finalStream = [];
-      finalStream.push({ isBoundary: true, text: 'KICK OFF' });
-
-      let halfTimeAdded = false;
-      timeGroupedEvents.forEach(group => {
-        if (!halfTimeAdded && group.base > 45) {
-          finalStream.push({ isBoundary: true, text: 'HALF TIME' });
-          halfTimeAdded = true;
-        }
-        finalStream.push(group);
-      });
-
-      if (!halfTimeAdded) {
-        finalStream.push({ isBoundary: true, text: 'HALF TIME' });
-      }
-      finalStream.push({ isBoundary: true, text: 'FULL TIME' });
-
-      finalStream.forEach(item => {
-        const div = document.createElement('div');
-        div.className = 'v-timeline-item';
-
+      stream.forEach(item => {
+        const div = document.createElement("div");
+        div.className = "v-timeline-item";
         if (item.isBoundary) {
           div.innerHTML = `<div class="v-timeline-node boundary">${item.text}</div>`;
         } else {
-          let leftCardsHtml = '';
-          let rightCardsHtml = '';
-
+          let leftHtml = "", rightHtml = "";
           item.events.forEach(evt => {
-            const isArsenalEvent = (evt.team === 'ARS');
-            let side = isAway ? (isArsenalEvent ? 'right' : 'left') : (isArsenalEvent ? 'left' : 'right');
+            const isArs = evt.team === "ARS";
+            const side = isAway ? (isArs ? "right" : "left") : (isArs ? "left" : "right");
+            let cardHtml = "";
 
-            let cardContent = '';
-            if (evt.type === 'SUB') {
-              const hasValidPlayers = evt.subs.some(s => (s.out && s.out.trim() !== '' && s.out.trim() !== '-') || (s.in && s.in.trim() !== '' && s.in.trim() !== '-'));
-
-              if (hasValidPlayers) {
-                let subRowsHtml = '';
-                evt.subs.forEach(s => {
-                  subRowsHtml += `
-                    <div class="sub-card-row">
-                      <span class="sub-name-out">${s.out || '-'}</span>
-                      <span class="sub-name-in">${s.in || '-'}</span>
-                    </div>
-                  `;
-                });
-                cardContent = `
-                  <div class="event-card">
-                    <div class="sub-card-container">
-                      <div class="sub-card-header">
-                        <span class="header-out">🔻 OUT</span>
-                        <span class="header-in">🟢 IN</span>
-                      </div>
-                      ${subRowsHtml}
-                    </div>
+            if (evt.type === "SUB") {
+              cardHtml = `
+                <div class="event-card">
+                  <div class="sub-card-container">
+                    <div class="sub-card-header"><span class="header-out">🔻 OUT</span><span class="header-in">🟢 IN</span></div>
+                    <div class="sub-card-row"><span class="sub-name-out">${evt.p1 || "-"}</span><span class="sub-name-in">${evt.p2 || "-"}</span></div>
                   </div>
-                `;
-              } else {
-                cardContent = `
-                  <div class="event-card">
-                    <div class="event-card-header sub no-border">
-                      🔄 SUBSTITUTION
-                    </div>
-                  </div>
-                `;
-              }
-            } else {
-              let headerText = '⚽ GOAL';
-              let headerClass = 'goal';
-              let cardHighlightClass = '';
-
-              if (evt.type === 'GOAL') {
-                cardHighlightClass = 'goal-card';
-              } else if (evt.type === 'OG') {
-                headerText = '⚽ OWN GOAL';
-                headerClass = 'og';
-                cardHighlightClass = 'og-card';
-              } else if (evt.type === 'YC') {
-                headerText = '🟨 YELLOW CARD';
-                headerClass = 'yc';
-              } else if (evt.type === 'RC') {
-                headerText = '🟥 RED CARD';
-                headerClass = 'rc';
-              }
-
-              let countBadgeHtml = '';
-              if (evt.type === 'GOAL' && goalCounts[evt.p1] > 1) {
-                countBadgeHtml = `<span class="count-badge">${goalCounts[evt.p1]}G</span>`;
-              }
-
-              let assistHtml = '';
-              if (evt.type === 'GOAL' && evt.p2) {
-                assistHtml = `<span class="assist-tag">👟 Ast: ${evt.p2}</span>`;
-              }
-
-              const hasPlayer = (evt.p1 && evt.p1.trim() !== '' && evt.p1.trim() !== '-');
-              const borderClass = hasPlayer ? '' : 'no-border';
-
-              let playerNameHtml = '';
-              if (hasPlayer) {
-                playerNameHtml = `
-                  <div class="player-name-text">
-                    ${evt.p1}
-                    ${countBadgeHtml}
-                  </div>
-                `;
-              }
-
-              cardContent = `
-                <div class="event-card ${cardHighlightClass}">
-                  <div class="event-card-header ${headerClass} ${borderClass}">
-                    ${headerText}
-                  </div>
-                  ${playerNameHtml}
-                  ${assistHtml}
                 </div>
               `;
+            } else {
+              const map = {
+                GOAL: ["⚽ GOAL", "goal", "goal-card"],
+                OG: ["⚽ OWN GOAL", "og", "og-card"],
+                YC: ["🟨 YELLOW CARD", "yc", ""],
+                RC: ["🟥 RED CARD", "rc", ""]
+              };
+              const [label, cls, hi] = map[evt.type] || ["⚽ GOAL", "goal", ""];
+              const badge = (evt.type === "GOAL" && goalCounts[evt.p1] > 1) ? `<span class="count-badge">${goalCounts[evt.p1]}G</span>` : "";
+              const ast = (evt.type === "GOAL" && evt.p2) ? `<span class="assist-tag">👟 Ast: ${evt.p2}</span>` : "";
+              const nameHtml = evt.p1 ? `<div class="player-name-text">${evt.p1}${badge}</div>` : "";
+              cardHtml = `<div class="event-card ${hi}"><div class="event-card-header ${cls} ${evt.p1 ? "" : "no-border"}">${label}</div>${nameHtml}${ast}</div>`;
             }
 
-            if (side === 'left') leftCardsHtml += cardContent;
-            else rightCardsHtml += cardContent;
+            if (side === "left") leftHtml += cardHtml;
+            else rightHtml += cardHtml;
           });
-
-          div.innerHTML = `
-            <div class="v-timeline-node">${item.display}</div>
-            <div class="v-timeline-side left">${leftCardsHtml}</div>
-            <div class="v-timeline-side right">${rightCardsHtml}</div>
-          `;
+          div.innerHTML = `<div class="v-timeline-node">${item.display}</div><div class="v-timeline-side left">${leftHtml}</div><div class="v-timeline-side right">${rightHtml}</div>`;
         }
         tlContainer.appendChild(div);
       });
     }
 
-    function renderMatchStatsCard(data) {
-      const matchDate = data[1] ? data[1][1] : '2026-11-05';
-      const matchTime = data[2] ? data[2][1] : '23:00';
-      const stadium = (data[6] && data[6][2]) ? data[6][2].trim() : 'Emirates Stadium';
+    function saveLocalDraft() {
+      const draft = {
+        compType: document.getElementById("ctrl-comp-type").value,
+        compRound: document.getElementById("ctrl-comp-round").value,
+        awayTeam: document.getElementById("ctrl-away-team").value,
+        oppAbbr: document.getElementById("ctrl-opp-abbr").value,
+        ha: document.getElementById("ctrl-ha").value,
+        stadium: document.getElementById("ctrl-stadium").value,
+        kstDateTime: document.getElementById("ctrl-kst-datetime").value,
+        arsScore: document.getElementById("ctrl-ars-score").value,
+        oppScore: document.getElementById("ctrl-opp-score").value,
+        formation: document.getElementById("ctrl-formation").value,
+        bench: document.getElementById("ctrl-bench-input").value,
+        statsState,
+        lineupState,
+        timelineEvents
+      };
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+      document.getElementById("sync-status").innerText = "💾 브라우저 임시저장 완료";
+    }
 
-      const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
-      const isAway = haType.toLowerCase() === 'away';
-
-      const compType = (data[7] && data[7][1]) ? data[7][1] : 'PL';
-      const compRound = (data[7] && data[7][2]) ? data[7][2] : '';
-
-      const statList = [];
-      for (let r = 4; r <= 13; r++) {
-        const row = data[r];
-        if (!row || !row[4]) continue;
-
-        const name = row[4].trim();
-        let homeRaw = row[5] !== undefined ? row[5].toString().replace('%', '') : '0';
-        let awayRaw = row[6] !== undefined ? row[6].toString().replace('%', '') : '0';
-
-        statList.push({
-          name,
-          homeDisplay: row[5] || '0',
-          awayDisplay: row[6] || '0',
-          homeVal: parseFloat(homeRaw) || 0,
-          awayVal: parseFloat(awayRaw) || 0
-        });
+    function loadLocalDraft() {
+      const raw = localStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      try {
+        const d = JSON.parse(raw);
+        document.getElementById("ctrl-comp-type").value = d.compType || "PL";
+        document.getElementById("ctrl-comp-round").value = d.compRound || "";
+        document.getElementById("ctrl-away-team").value = d.awayTeam || "";
+        document.getElementById("ctrl-opp-abbr").value = d.oppAbbr || "OPP";
+        document.getElementById("ctrl-ha").value = d.ha || "Home";
+        document.getElementById("ctrl-stadium").value = d.stadium || "";
+        document.getElementById("ctrl-kst-datetime").value = d.kstDateTime || "2026-12-22T01:30";
+        document.getElementById("ctrl-ars-score").value = d.arsScore || "0";
+        document.getElementById("ctrl-opp-score").value = d.oppScore || "0";
+        document.getElementById("ctrl-formation").value = d.formation || "4-3-3";
+        document.getElementById("ctrl-bench-input").value = d.bench || "";
+        if (Array.isArray(d.statsState)) statsState = d.statsState;
+        if (Array.isArray(d.lineupState)) lineupState = d.lineupState;
+        if (Array.isArray(d.timelineEvents)) timelineEvents = d.timelineEvents;
+      } catch (e) {
+        console.error(e);
       }
+    }
 
-      const statsCard = document.getElementById('stats-card-target');
-      if (!statsCard) return;
-
-      const infoBarHtml = `
-        <div class="match-info-bar">
-          <div class="info-item"><span class="info-value">${matchDate}</span></div>
-          <div class="info-item"><span class="info-value">${matchTime}</span></div>
-          <div class="info-item"><span class="info-value">${compType} ${compRound ? '(' + compRound + ')' : ''}</span></div>
-          <div class="info-item"><span class="info-value">${stadium}</span></div>
-        </div>
-      `;
-
-      let statsHtml = '<div class="stats-group">';
-      statList.forEach(s => {
-        const total = s.homeVal + s.awayVal;
-        const homeWidth = total > 0 ? (s.homeVal / total) * 100 : 50;
-        const awayWidth = total > 0 ? (s.awayVal / total) * 100 : 50;
-
-        const leftVal = isAway ? s.awayDisplay : s.homeDisplay;
-        const rightVal = isAway ? s.homeDisplay : s.awayDisplay;
-        const leftWidth = isAway ? awayWidth : homeWidth;
-        const rightWidth = isAway ? homeWidth : awayWidth;
-
-        const leftBarClass = isAway ? 'bar-fill-away' : 'bar-fill-home';
-        const rightBarClass = isAway ? 'bar-fill-home' : 'bar-fill-away';
-
-        const leftTextColor = isAway ? '#ffffff' : 'var(--arsenal-red)';
-        const rightTextColor = isAway ? 'var(--arsenal-red)' : '#ffffff';
-
-        statsHtml += `
-          <div class="stat-row">
-            <div class="stat-val left-side" style="color: ${leftTextColor};">${leftVal}</div>
-            <div class="stat-bar-wrapper left-side">
-              <div class="${leftBarClass}" style="width: ${leftWidth}%;"></div>
-            </div>
-            <div class="stat-name">${s.name}</div>
-            <div class="stat-bar-wrapper right-side">
-              <div class="${rightBarClass}" style="width: ${rightWidth}%;"></div>
-            </div>
-            <div class="stat-val right-side" style="color: ${rightTextColor};">${rightVal}</div>
-          </div>
-        `;
-      });
-      statsHtml += '</div>';
-
-      statsCard.innerHTML = `
-        ${infoBarHtml}
-        <div class="section-title">PERFORMANCE STATUS</div>
-        ${statsHtml}
-      `;
+    function renderAll() {
+      renderHeader();
+      renderStatsCard();
+      renderPitch();
+      renderTimeline();
     }
 
     window.onload = () => {
-      syncSheetData();
+      loadLocalDraft();
+      renderStatsInputs();
+      renderLineupInputs();
+      renderEventListControl();
+      handleAbbrInput();
+      syncDbOnly();
     };
   </script>
 </body>
