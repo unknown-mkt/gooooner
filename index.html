@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daily Arsenal Match Report</title>
+  <title>Daily Arsenal Match Report Studio</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <style>
     @import url('https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css');
@@ -12,63 +12,138 @@
       --arsenal-red: #EF0107;
       --arsenal-red-dark: #9C0104;
       --arsenal-gold: #D1B280;
-      
+
       --pl-bg-dark: #190022;
       --pl-card-bg: #2b043a;
       --pl-card-border: #3f0d54;
       --pl-sub-text: #b59dbd;
     }
 
+    * { box-sizing: border-box; }
+
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
       background-color: #0b020f;
       color: #ffffff;
       margin: 0;
-      padding: 24px;
+      min-height: 100vh;
+    }
+
+    .studio-layout {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      min-height: 100vh;
+    }
+
+    /* 좌측 컨트롤 패널 */
+    .control-panel {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: #14011c;
+      border-right: 1px solid var(--pl-card-border);
+      padding: 20px;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      gap: 24px;
+      gap: 14px;
     }
 
-    .config-panel {
-      width: 100%;
-      max-width: 860px;
+    .panel-header h1 {
+      margin: 0 0 4px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--arsenal-gold);
+    }
+
+    .panel-header p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--pl-sub-text);
+    }
+
+    .panel-box {
       background: var(--pl-card-bg);
-      padding: 16px 20px;
-      border-radius: 14px;
       border: 1px solid var(--pl-card-border);
-      box-sizing: border-box;
+      border-radius: 12px;
+      padding: 14px;
       display: flex;
-      gap: 12px;
-      align-items: center;
-      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+      flex-direction: column;
+      gap: 10px;
     }
 
-    .config-panel input {
-      flex: 1;
-      padding: 12px 14px;
+    .panel-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--arsenal-gold);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .field-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-input-row {
+      display: grid;
+      grid-template-columns: 76px 1fr 76px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stat-input-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pl-sub-text);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--pl-sub-text);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
       background: #110018;
       border: 1px solid var(--pl-card-border);
-      color: white;
+      color: #ffffff;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 12px;
       outline: none;
     }
 
-    .config-panel input:focus {
+    input:focus, select:focus {
       border-color: var(--arsenal-gold);
     }
 
+    .btn-row {
+      display: flex;
+      gap: 8px;
+    }
+
     .btn-sync {
+      flex: 1;
       background: var(--arsenal-red);
       color: white;
       border: 1px solid var(--arsenal-gold);
-      padding: 12px 20px;
+      padding: 10px 12px;
       border-radius: 8px;
       font-weight: 800;
       cursor: pointer;
-      font-size: 13px;
+      font-size: 12px;
       white-space: nowrap;
       transition: background-color 0.2s ease;
     }
@@ -77,12 +152,66 @@
       background: var(--arsenal-red-dark);
     }
 
+    .btn-sub {
+      background: #110018;
+      color: var(--arsenal-gold);
+      border: 1px solid var(--arsenal-gold);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .btn-sub:hover {
+      background: var(--arsenal-gold);
+      color: var(--pl-bg-dark);
+    }
+
+    .status-text {
+      font-size: 11px;
+      color: var(--pl-sub-text);
+    }
+
+    .event-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .event-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      background: #110018;
+      border: 1px solid rgba(209, 178, 128, 0.25);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .event-chip button {
+      background: transparent;
+      color: #ff7875;
+      border: 1px solid rgba(255, 120, 117, 0.4);
+      border-radius: 6px;
+      padding: 2px 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* 우측 카드 미리보기 (원본 디자인 그대로 유지) */
     .preview-container {
+      padding: 28px;
       display: flex;
       flex-direction: column;
       gap: 32px;
       align-items: center;
-      width: 100%;
+      overflow-x: auto;
     }
 
     .card-wrapper {
@@ -176,7 +305,7 @@
       text-transform: uppercase;
       letter-spacing: 1.5px;
       margin: 28px 0;
-      padding-left: 12px; 
+      padding-left: 12px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -539,13 +668,8 @@
       display: flex;
     }
 
-    .stat-bar-wrapper.left-side {
-      justify-content: flex-end;
-    }
-
-    .stat-bar-wrapper.right-side {
-      justify-content: flex-start;
-    }
+    .stat-bar-wrapper.left-side { justify-content: flex-end; }
+    .stat-bar-wrapper.right-side { justify-content: flex-start; }
 
     .bar-fill-home {
       height: 100%;
@@ -633,63 +757,203 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
+    @media (max-width: 1280px) {
+      .studio-layout { grid-template-columns: 1fr; }
+      .control-panel { position: static; height: auto; border-right: none; border-bottom: 1px solid var(--pl-card-border); }
+    }
   </style>
 </head>
 <body>
 
-  <div class="config-panel">
-    <input type="text" id="sheet-id-input" placeholder="구글 시트 URL 또는 ID 입력" value="">
-    <button class="btn-sync" onclick="syncSheetData(true)">🔄 시트 데이터 동기화</button>
-  </div>
+  <div class="studio-layout">
+    <!-- 좌측 컨트롤 패널 (경기 정보 → 스탯 → 명단 → 타임라인) -->
+    <aside class="control-panel">
+      <div class="panel-header">
+        <h1>⚽ Arsenal Match Studio</h1>
+        <p>시트 실시간 동기화 · 수동 편집 겸용</p>
+      </div>
 
-  <div class="preview-container">
-    <div class="card-wrapper">
-      <button class="btn-save-card" onclick="saveCardAsImage('capture-area-stats', 'Arsenal_Stats_Card.png')">📸 카드 저장 (PNG)</button>
-      <div id="capture-area-stats" class="capture-card">
-        <div class="header-box">
-          <div class="match-score-board">
-            <span class="team-name" id="home-team-stats">Arsenal</span>
-            <span class="score-num" id="score-stats">0 - 0</span>
-            <span class="team-name" id="away-team-stats">Opponent</span>
+      <div class="panel-box">
+        <div class="btn-row">
+          <button class="btn-sync" onclick="syncSheetData()">🔄 시트 동기화</button>
+          <button class="btn-sub" onclick="exportJsonFile()">JSON 백업</button>
+        </div>
+        <div id="sync-status" class="status-text">대기 중...</div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">1. 경기 기본 정보</div>
+        <div class="field-grid-2">
+          <label>경기 유형
+            <select id="ctrl-comp-type" onchange="applyControlsToState()">
+              <option value="PL">PL</option>
+              <option value="UCL">UCL</option>
+              <option value="FA Cup">FA Cup</option>
+              <option value="EFL Cup">EFL Cup</option>
+              <option value="Friendly">Friendly</option>
+            </select>
+          </label>
+          <label>라운드 / 단계
+            <input id="ctrl-comp-round" type="text" placeholder="16R / Round of 16" oninput="applyControlsToState()">
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>상대팀 (PL 자동 / 타리그 입력)
+            <input id="ctrl-away-team" list="team-datalist" placeholder="Manchester United" oninput="handleTeamNameInput()">
+          </label>
+          <label>상대팀 약칭 (기본 OPP)
+            <input id="ctrl-opp-abbr" type="text" placeholder="OPP" maxlength="5" oninput="applyControlsToState()">
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>홈 / 어웨이
+            <select id="ctrl-ha" onchange="applyControlsToState()">
+              <option value="Home">Home</option>
+              <option value="Away">Away</option>
+            </select>
+          </label>
+          <label>경기장
+            <input id="ctrl-stadium" list="stadium-datalist" placeholder="Emirates Stadium" oninput="applyControlsToState()">
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>날짜
+            <input id="ctrl-date" type="text" placeholder="2026-12-21" oninput="applyControlsToState()">
+          </label>
+          <label>시간
+            <input id="ctrl-time" type="text" placeholder="01:30 (GMT +09:00)" oninput="applyControlsToState()">
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>ARS 스코어
+            <input id="ctrl-ars-score" type="number" min="0" oninput="applyControlsToState()">
+          </label>
+          <label><span id="label-opp-score">OPP</span> 스코어
+            <input id="ctrl-opp-score" type="number" min="0" oninput="applyControlsToState()">
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">
+          <span>2. 경기 스탯 (좌 ARS / 우 <span id="label-opp-stats">OPP</span>)</span>
+        </div>
+        <div id="ctrl-stats-list"></div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">3. 선수 명단 & 포메이션</div>
+        <div class="field-grid-2">
+          <label>포메이션
+            <input id="ctrl-formation" type="text" placeholder="4-3-3" oninput="applyControlsToState()">
+          </label>
+          <label>슬롯 선택 (선발/후보)
+            <select id="ctrl-slot-select" onchange="loadSelectedSlotToInputs()"></select>
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>등번호
+            <input id="ctrl-slot-num" type="text" oninput="saveSlotFromInputs()">
+          </label>
+          <label>선수 이름 (db 자동완성)
+            <input id="ctrl-slot-name" list="player-datalist" oninput="saveSlotFromInputs()">
+          </label>
+        </div>
+      </div>
+
+      <div class="panel-box">
+        <div class="panel-box-title">4. 타임라인 이벤트</div>
+        <div class="field-grid-2">
+          <label>시간 (예: 45 1 → 45+1')
+            <input id="evt-time" type="text" placeholder="45 1">
+          </label>
+          <label>이벤트
+            <select id="evt-type">
+              <option value="GOAL">GOAL</option>
+              <option value="SUB">SUB</option>
+              <option value="YC">YC</option>
+              <option value="RC">RC</option>
+              <option value="OG">OG</option>
+            </select>
+          </label>
+        </div>
+        <div class="field-grid-2">
+          <label>팀
+            <select id="evt-team">
+              <option value="ARS">ARS</option>
+              <option id="evt-team-opp-opt" value="OPP">OPP</option>
+            </select>
+          </label>
+          <label>선수 1 / OUT (비우면 상대팀)
+            <input id="evt-p1" list="player-datalist" placeholder="선수 선택 또는 공란">
+          </label>
+        </div>
+        <label>도움(Ast) / IN 선수
+          <input id="evt-p2" list="player-datalist" placeholder="선택 사항">
+        </label>
+        <button class="btn-sync" onclick="addTimelineEvent()">+ 이벤트 추가</button>
+        <div id="ctrl-event-list" class="event-list"></div>
+      </div>
+
+      <datalist id="player-datalist"></datalist>
+      <datalist id="team-datalist"></datalist>
+      <datalist id="stadium-datalist"></datalist>
+    </aside>
+
+    <!-- 우측 카드뉴스 3장 -->
+    <main class="preview-container">
+      <div class="card-wrapper">
+        <button class="btn-save-card" onclick="saveCardAsImage('capture-area-stats', 'Arsenal_Stats_Card.png')">📸 카드 저장 (PNG)</button>
+        <div id="capture-area-stats" class="capture-card">
+          <div class="header-box">
+            <div class="match-score-board">
+              <span class="team-name" id="home-team-stats">Arsenal</span>
+              <span class="score-num" id="score-stats">0 - 0</span>
+              <span class="team-name" id="away-team-stats">Opponent</span>
+            </div>
+          </div>
+          <div id="stats-card-target"></div>
+          <div class="footer-text">
+            <span class="footer-left">Source: <b>Arsenal.com</b></span>
+            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
           </div>
         </div>
-        <div id="stats-card-target"></div>
-        <div class="footer-text">
-          <span class="footer-left">Source: <b>Arsenal.com</b></span>
-          <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
-        </div>
       </div>
-    </div>
 
-    <div class="card-wrapper">
-      <button class="btn-save-card" onclick="saveCardAsImage('capture-area-pitch', 'Arsenal_Pitch_Card.png')">📸 카드 저장 (PNG)</button>
-      <div id="capture-area-pitch" class="capture-card">
-        <div class="section-title">Starting XI</div>
-        <div class="pitch" id="pitch-target"></div>
-        <div class="footer-text">
-          <span class="footer-left">Source: <b>Arsenal.com</b></span>
-          <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+      <div class="card-wrapper">
+        <button class="btn-save-card" onclick="saveCardAsImage('capture-area-pitch', 'Arsenal_Pitch_Card.png')">📸 카드 저장 (PNG)</button>
+        <div id="capture-area-pitch" class="capture-card">
+          <div class="section-title">Starting XI</div>
+          <div class="pitch" id="pitch-target"></div>
+          <div class="footer-text">
+            <span class="footer-left">Source: <b>Arsenal.com</b></span>
+            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+          </div>
         </div>
       </div>
-    </div>
 
-    <div class="card-wrapper">
-      <button class="btn-save-card" onclick="saveCardAsImage('capture-area-vtl', 'Arsenal_Timeline_Card.png')">📸 카드 저장 (PNG)</button>
-      <div id="capture-area-vtl" class="capture-card">
-        <div class="section-title">TIMELINE</div>
-        <div class="v-timeline-container" id="timeline-target">
-          <div class="v-timeline-line"></div>
-        </div>
-        <div class="footer-text">
-          <span class="footer-left">Source: <b>Arsenal.com</b></span>
-          <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+      <div class="card-wrapper">
+        <button class="btn-save-card" onclick="saveCardAsImage('capture-area-vtl', 'Arsenal_Timeline_Card.png')">📸 카드 저장 (PNG)</button>
+        <div id="capture-area-vtl" class="capture-card">
+          <div class="section-title">TIMELINE</div>
+          <div class="v-timeline-container" id="timeline-target">
+            <div class="v-timeline-line"></div>
+          </div>
+          <div class="footer-text">
+            <span class="footer-left">Source: <b>Arsenal.com</b></span>
+            <span class="footer-right">Copyright 2026. <b>goooooner</b> All rights reserved.</span>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
   </div>
 
   <script>
-    const SECRET_PIN = "1886";
+    const SPREADSHEET_ID = "1REyXSsN96gJ8u7IQxhNEvzUBQubyaNjA_XxCk0lABQs";
+    let currentData = [];
+    let teamAbbrMap = {};    // { 'Manchester United': 'MUN', ... }
+    let teamStadiumMap = {}; // { 'Manchester United': 'Old Trafford', ... }
 
     function saveCardAsImage(elementId, fileName) {
       const targetElement = document.getElementById(elementId);
@@ -710,59 +974,283 @@
       });
     }
 
-    async function fetchCSV(spreadsheetId, sheetName) {
+    function parseCSVRows(text) {
+      const rows = [];
+      let row = [], cur = '', inQuotes = false;
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i], next = text[i + 1];
+        if (ch === '"' && inQuotes && next === '"') { cur += '"'; i++; }
+        else if (ch === '"') { inQuotes = !inQuotes; }
+        else if (ch === ',' && !inQuotes) { row.push(cur.trim()); cur = ''; }
+        else if (ch === '\n' && !inQuotes) { row.push(cur.trim()); rows.push(row); row = []; cur = ''; }
+        else if (ch !== '\r') { cur += ch; }
+      }
+      if (cur.length || row.length) { row.push(cur.trim()); rows.push(row); }
+      return rows;
+    }
+
+    async function fetchSheetCSV(sheetName) {
       const cacheBuster = new Date().getTime();
-      const url = `https://docs.google.com/spreadsheets/d/${spreadsheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${cacheBuster}`;
+      const url = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(sheetName)}&t=${cacheBuster}`;
       const res = await fetch(url);
-      if (!res.ok) throw new Error('Network error');
+      if (!res.ok) throw new Error(`${sheetName} fetch error`);
       const text = await res.text();
       return parseCSVRows(text);
     }
 
-    function parseCSVRows(text) {
-      const lines = text.replace(/\r/g, '').split('\n');
-      return lines.map(line => line.split(',').map(cell => cell.replace(/^"(.*)"$/, '$1').trim()));
+    function ensureRow(idx) {
+      while (currentData.length <= idx) currentData.push(Array(15).fill(''));
+      while (currentData[idx].length < 15) currentData[idx].push('');
+      return currentData[idx];
     }
 
-    async function syncSheetData(isManualClick = false) {
-      let rawId = document.getElementById('sheet-id-input').value.trim();
-
-      if (!rawId) {
-        rawId = localStorage.getItem('my_arsenal_sheet_id') || '';
-      }
-
-      if (!rawId || isManualClick) {
-        if (!rawId) {
-          const inputPin = prompt("🔑 접근 암호를 입력하세요:");
-          if (inputPin !== SECRET_PIN) {
-            alert("❌ 암호가 올바르지 않습니다.");
-            return;
-          }
-          const userSheetId = prompt("📊 사용할 구글 시트 ID 또는 URL을 입력하세요:");
-          if (!userSheetId) return;
-          rawId = userSheetId.trim();
-        }
-      }
-
-      const match = rawId.match(/\/d\/([a-zA-Z0-9-_]+)/);
-      if (match) rawId = match[1];
-
+    async function syncSheetData() {
+      const statusEl = document.getElementById('sync-status');
+      statusEl.innerText = '시트 데이터 불러오는 중...';
       try {
-        const matchesData = await fetchCSV(rawId, 'matches');
-        
-        localStorage.setItem('my_arsenal_sheet_id', rawId);
-        document.getElementById('sheet-id-input').value = rawId;
+        const [matchesRows, dbRows] = await Promise.all([
+          fetchSheetCSV('matches'),
+          fetchSheetCSV('db').catch(() => [])
+        ]);
 
-        renderHeader(matchesData);
-        renderPitch(matchesData);
-        renderTimeline(matchesData);
-        renderMatchStatsCard(matchesData);
+        currentData = matchesRows;
+        populateDbMaps(dbRows);
+        syncControlsFromData();
+        renderAll();
+
+        const now = new Date().toLocaleTimeString('ko-KR');
+        statusEl.innerText = `✅ 동기화 완료 (${now})`;
       } catch (err) {
-        alert('시트 데이터를 불러오지 못했습니다. 뷰어 권한을 확인해 주세요.');
+        statusEl.innerText = '❌ 시트 불러오기 실패 (공유 권한 확인)';
         console.error(err);
       }
     }
 
+    function populateDbMaps(dbRows) {
+      const players = new Set();
+      const teams = new Set();
+      const stadiums = new Set();
+      teamAbbrMap = {};
+      teamStadiumMap = {};
+
+      for (let i = 1; i < dbRows.length; i++) {
+        const r = dbRows[i];
+        if (!r) continue;
+        // A:D 선수 정보 (C열 = 영문 이름)
+        if (r[2]) players.add(r[2].trim());
+        // K:M 팀/약칭/경기장 (10: 경기 팀, 11: 팀 약칭, 12: 팀 경기장)
+        if (r[10] && r[10].trim() !== 'etc.') {
+          const tName = r[10].trim();
+          const tAbbr = (r[11] || '').trim();
+          const tStad = (r[12] || '').trim();
+          teams.add(tName);
+          if (tAbbr) teamAbbrMap[tName.toLowerCase()] = tAbbr;
+          if (tStad) {
+            teamStadiumMap[tName.toLowerCase()] = tStad;
+            stadiums.add(tStad);
+          }
+        }
+      }
+
+      document.getElementById('player-datalist').innerHTML = Array.from(players).map(v => `<option value="${v}">`).join('');
+      document.getElementById('team-datalist').innerHTML = Array.from(teams).map(v => `<option value="${v}">`).join('');
+      document.getElementById('stadium-datalist').innerHTML = Array.from(stadiums).map(v => `<option value="${v}">`).join('');
+    }
+
+    function getOppAbbr() {
+      const manual = document.getElementById('ctrl-opp-abbr').value.trim().toUpperCase();
+      if (manual) return manual;
+      const tName = document.getElementById('ctrl-away-team').value.trim().toLowerCase();
+      return teamAbbrMap[tName] || 'OPP';
+    }
+
+    function handleTeamNameInput() {
+      const tName = document.getElementById('ctrl-away-team').value.trim().toLowerCase();
+      const mappedAbbr = teamAbbrMap[tName];
+      const abbrInput = document.getElementById('ctrl-opp-abbr');
+      if (mappedAbbr) {
+        abbrInput.value = mappedAbbr;
+      } else if (!abbrInput.value.trim()) {
+        abbrInput.value = 'OPP';
+      }
+      applyControlsToState();
+    }
+
+    function syncControlsFromData() {
+      for (let i = 0; i <= 35; i++) ensureRow(i);
+
+      document.getElementById('ctrl-date').value = currentData[1][1] || '';
+      document.getElementById('ctrl-time').value = currentData[2][1] || '';
+      document.getElementById('ctrl-ars-score').value = currentData[2][5] || '0';
+      document.getElementById('ctrl-opp-score').value = currentData[2][6] || '0';
+
+      const oppName = (currentData[5][2] || '').trim();
+      document.getElementById('ctrl-away-team').value = oppName;
+
+      const haVal = (currentData[6][1] || 'Home').trim().toLowerCase() === 'away' ? 'Away' : 'Home';
+      document.getElementById('ctrl-ha').value = haVal;
+      document.getElementById('ctrl-stadium').value = currentData[6][2] || '';
+      document.getElementById('ctrl-comp-type').value = currentData[7][1] || 'PL';
+      document.getElementById('ctrl-comp-round').value = currentData[7][2] || '';
+      document.getElementById('ctrl-formation').value = currentData[1][9] || '';
+
+      // 스탯 헤더 G3 또는 db 약칭, 없으면 OPP
+      const sheetOppAbbr = (currentData[2][6] && isNaN(currentData[2][6]) ? currentData[2][6] : '') || (currentData[11]?.[2] || '');
+      const initialAbbr = teamAbbrMap[oppName.toLowerCase()] || sheetOppAbbr || 'OPP';
+      document.getElementById('ctrl-opp-abbr').value = initialAbbr;
+      updateOppLabels(initialAbbr);
+
+      renderStatsControls();
+      renderSlotSelect();
+      renderEventListControl();
+    }
+
+    function updateOppLabels(abbr) {
+      document.getElementById('label-opp-score').innerText = abbr;
+      document.getElementById('label-opp-stats').innerText = abbr;
+      const opt = document.getElementById('evt-team-opp-opt');
+      opt.value = abbr;
+      opt.innerText = abbr;
+    }
+
+    function renderStatsControls() {
+      const box = document.getElementById('ctrl-stats-list');
+      let html = '';
+      for (let r = 3; r <= 12; r++) {
+        const row = ensureRow(r);
+        if (!row[4]) continue;
+        html += `
+          <div class="stat-input-row">
+            <input type="text" value="${row[5] || ''}" oninput="updateStatCell(${r}, 5, this.value)">
+            <span class="stat-input-label" title="${row[4]}">${row[4]}</span>
+            <input type="text" value="${row[6] || ''}" oninput="updateStatCell(${r}, 6, this.value)">
+          </div>
+        `;
+      }
+      box.innerHTML = html;
+    }
+
+    function updateStatCell(r, c, val) {
+      ensureRow(r)[c] = val;
+      renderMatchStatsCard(currentData);
+    }
+
+    function renderSlotSelect() {
+      const sel = document.getElementById('ctrl-slot-select');
+      let html = '';
+      for (let r = 3; r <= 13; r++) {
+        const row = ensureRow(r);
+        html += `<option value="${r}">선발 ${row[8] || `#${r - 2}`} - ${row[10] || '빈칸'}</option>`;
+      }
+      for (let r = 14; r <= 27; r++) {
+        const row = ensureRow(r);
+        if (!row[8]) continue;
+        html += `<option value="${r}">${row[8]} - ${row[10] || '빈칸'}</option>`;
+      }
+      sel.innerHTML = html;
+      loadSelectedSlotToInputs();
+    }
+
+    function loadSelectedSlotToInputs() {
+      const r = parseInt(document.getElementById('ctrl-slot-select').value, 10);
+      if (isNaN(r)) return;
+      const row = ensureRow(r);
+      document.getElementById('ctrl-slot-num').value = row[9] || '';
+      document.getElementById('ctrl-slot-name').value = row[10] || '';
+    }
+
+    function saveSlotFromInputs() {
+      const r = parseInt(document.getElementById('ctrl-slot-select').value, 10);
+      if (isNaN(r)) return;
+      const row = ensureRow(r);
+      row[9] = document.getElementById('ctrl-slot-num').value;
+      row[10] = document.getElementById('ctrl-slot-name').value;
+      renderPitch(currentData);
+    }
+
+    function applyControlsToState() {
+      ensureRow(1)[1] = document.getElementById('ctrl-date').value;
+      ensureRow(2)[1] = document.getElementById('ctrl-time').value;
+      ensureRow(2)[4] = 'Score';
+      ensureRow(2)[5] = document.getElementById('ctrl-ars-score').value || '0';
+      ensureRow(2)[6] = document.getElementById('ctrl-opp-score').value || '0';
+      ensureRow(5)[2] = document.getElementById('ctrl-away-team').value;
+      ensureRow(6)[1] = document.getElementById('ctrl-ha').value;
+      ensureRow(6)[2] = document.getElementById('ctrl-stadium').value;
+      ensureRow(7)[1] = document.getElementById('ctrl-comp-type').value;
+      ensureRow(7)[2] = document.getElementById('ctrl-comp-round').value;
+      ensureRow(1)[9] = document.getElementById('ctrl-formation').value;
+
+      const abbr = getOppAbbr();
+      updateOppLabels(abbr);
+      renderAll();
+    }
+
+    function addTimelineEvent() {
+      const timeVal = document.getElementById('evt-time').value.trim();
+      const typeVal = document.getElementById('evt-type').value;
+      const teamVal = document.getElementById('evt-team').value || getOppAbbr();
+      const p1Val = document.getElementById('evt-p1').value.trim();
+      const p2Val = document.getElementById('evt-p2').value.trim();
+      if (!timeVal) return;
+
+      let targetRow = -1;
+      for (let r = 35; r < currentData.length; r++) {
+        if (!currentData[r][0] && !currentData[r][1]) { targetRow = r; break; }
+      }
+      if (targetRow === -1) {
+        targetRow = currentData.length;
+        currentData.push(Array(15).fill(''));
+      }
+      const row = ensureRow(targetRow);
+      row[0] = timeVal;
+      row[1] = typeVal;
+      row[2] = teamVal;
+      row[4] = p1Val;
+      row[6] = p2Val;
+
+      document.getElementById('evt-time').value = '';
+      document.getElementById('evt-p1').value = '';
+      document.getElementById('evt-p2').value = '';
+      renderEventListControl();
+      renderTimeline(currentData);
+    }
+
+    function removeTimelineEvent(r) {
+      currentData[r] = Array(15).fill('');
+      renderEventListControl();
+      renderTimeline(currentData);
+    }
+
+    function renderEventListControl() {
+      const box = document.getElementById('ctrl-event-list');
+      const items = [];
+      for (let r = 35; r < currentData.length; r++) {
+        const row = currentData[r];
+        if (!row || !row[0] || !row[1]) continue;
+        const label = row[4] || row[2] || 'OPP';
+        items.push(`<div class="event-chip"><span><b>${row[0]}'</b> [${row[2]}] ${row[1]} · ${label}</span><button onclick="removeTimelineEvent(${r})">삭제</button></div>`);
+      }
+      box.innerHTML = items.join('') || '<span class="status-text">등록된 이벤트가 없습니다.</span>';
+    }
+
+    function exportJsonFile() {
+      const payload = { updatedAt: new Date().toISOString(), matches: currentData };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'matches.json';
+      a.click();
+    }
+
+    function renderAll() {
+      renderHeader(currentData);
+      renderPitch(currentData);
+      renderTimeline(currentData);
+      renderMatchStatsCard(currentData);
+    }
+
+    /* ===== 원본 카드 렌더러 100% 유지 ===== */
     function renderHeader(data) {
       let awayTeam = 'Opponent';
       let arsScore = '0';
@@ -771,7 +1259,6 @@
       const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
       const isAway = haType.toLowerCase() === 'away';
 
-      // C6 셀(data[5][2])에 수식이 적용되어 있으므로 C6 값 그대로 참조
       if (data[5] && data[5][2]) {
         awayTeam = data[5][2].trim();
       }
@@ -832,7 +1319,6 @@
         }
       }
 
-      // 교체 선수 범위: 15행부터 28행까지 (Sub 1 ~ Sub 12)
       const subPlayers = [];
       for (let r = 14; r <= 27; r++) {
         const row = data[r];
@@ -1083,21 +1569,14 @@
               `;
             }
 
-            if (side === 'left') {
-              leftCardsHtml += cardContent;
-            } else {
-              rightCardsHtml += cardContent;
-            }
+            if (side === 'left') leftCardsHtml += cardContent;
+            else rightCardsHtml += cardContent;
           });
 
           div.innerHTML = `
             <div class="v-timeline-node">${item.display}</div>
-            <div class="v-timeline-side left">
-              ${leftCardsHtml}
-            </div>
-            <div class="v-timeline-side right">
-              ${rightCardsHtml}
-            </div>
+            <div class="v-timeline-side left">${leftCardsHtml}</div>
+            <div class="v-timeline-side right">${rightCardsHtml}</div>
           `;
         }
         tlContainer.appendChild(div);
@@ -1107,21 +1586,15 @@
     function renderMatchStatsCard(data) {
       const matchDate = data[1] ? data[1][1] : '2026-11-05';
       const matchTime = data[2] ? data[2][1] : '23:00';
-      
-      // C6 셀(data[5][2]) 및 C7 셀(data[6][2]) 정제 참조
-      const awayTeamName = (data[5] && data[5][2]) ? data[5][2].trim() : 'Opponent';
       const stadium = (data[6] && data[6][2]) ? data[6][2].trim() : 'Emirates Stadium';
 
       const haType = (data[6] && data[6][1]) ? data[6][1].trim() : 'Away';
       const isAway = haType.toLowerCase() === 'away';
 
-      // data[8] (9행) 대신 data[7] (8행)으로 변경
       const compType = (data[7] && data[7][1]) ? data[7][1] : 'PL';
       const compRound = (data[7] && data[7][2]) ? data[7][2] : '';
 
-
       const statList = [];
-
       for (let r = 4; r <= 13; r++) {
         const row = data[r];
         if (!row || !row[4]) continue;
@@ -1161,7 +1634,7 @@
         const rightVal = isAway ? s.homeDisplay : s.awayDisplay;
         const leftWidth = isAway ? awayWidth : homeWidth;
         const rightWidth = isAway ? homeWidth : awayWidth;
-        
+
         const leftBarClass = isAway ? 'bar-fill-away' : 'bar-fill-home';
         const rightBarClass = isAway ? 'bar-fill-home' : 'bar-fill-away';
 
@@ -1192,7 +1665,7 @@
     }
 
     window.onload = () => {
-      syncSheetData(false);
+      syncSheetData();
     };
   </script>
 </body>
